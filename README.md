@@ -2,8 +2,7 @@
 
 This file contains general information about
 the project and this repository. There is another repository named "hvo-connect-community-api".
-repository named '**hvo-connect-community-api**', which you
-that you will also need.
+You will also need it.
 
 ### To get started:
 This repository can be used to **create** a webpage and an iOS/Android app (**frontend**).
