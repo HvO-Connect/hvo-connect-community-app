@@ -22,7 +22,7 @@ coverage/
 *.iml
 
 # Pub
-pubspec.lock
+#pubspec.lock
 
 # Doku-Output
 doc/api/
