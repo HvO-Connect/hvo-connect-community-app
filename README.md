@@ -1,7 +1,7 @@
 # hvo-connect-community-app
 
 This file contains general information about
-the project and this repository. There is another repository named "hvo-connect-community-api".
+the project and this repository. There is another repository named '**hvo-connect-community-api**'.
 You will also need it.
 
 ### To get started:
