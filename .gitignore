@@ -3,7 +3,7 @@
 .packages
 .flutter-plugins
 .flutter-plugins-dependencies
-.melodic-id # falls vorhanden, einfach ignorierbar
+.melodic-id
 .metadata
 
 # Builds & Artifacts
@@ -22,21 +22,19 @@ coverage/
 *.iml
 
 # Pub
-# Für APPS: Lockfile MIT EINCHECKEN! -> also NICHT ignorieren.
-# Für Packages würdest du pubspec.lock ignorieren.
-#!pubspec.lock
+pubspec.lock
 
 # Doku-Output
 doc/api/
 
-# Env/Secrets (lokale Konfig)
+# Env/Secrets
+.env
 .env*
 .envrc
 *.keystore
 **/key.properties
 android/local.properties
 
-# Platform-spezifisch (generiert)
 # iOS/macOS
 ios/Flutter/Flutter.podspec
 ios/Flutter/Generated.xcconfig
@@ -52,10 +50,5 @@ android/app/generated/
 android/local.properties
 android/**/flutter_export_environment.sh
 
-# Web (Output)
-# (Quellcode in web/ bleibt natürlich drin; nur Builds raus)
-# build/ deckt das bereits ab
-
-# Firebase/3rd-Party Configs (öffentliche OSS-Repos besser nicht einchecken)
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
