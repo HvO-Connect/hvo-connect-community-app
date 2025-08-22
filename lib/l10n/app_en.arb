@@ -1,0 +1,1980 @@
+{
+  "title": "HvO-Connect-Community",
+  "@title": {
+    "description": "The title of the app",
+    "type": "text",
+    "placeholders": {}
+  },
+  "navBarItemHome": "Protocols",
+  "@navBarItemHome": {
+    "description": "The title of the home page",
+    "type": "text",
+    "placeholders": {}
+  },
+  "navBarItemSettings": "Settings",
+  "@navBarItemSettings": {
+    "description": "The title of the settings page",
+    "type": "text",
+    "placeholders": {}
+  },
+  "navBarItemCreate": "Create Protocol",
+  "@navBarItemCreate": {
+    "description": "The title of the create page",
+    "type": "text",
+    "placeholders": {}
+  },
+  "loginTitle": "Login",
+  "@loginTitle": {
+    "description": "The title of the login page",
+    "type": "text",
+    "placeholders": {}
+  },
+  "loginButton": "Login",
+  "@loginButton": {
+    "description": "The title of the login button",
+    "type": "text",
+    "placeholders": {}
+  },
+  "loginUsername": "Username",
+  "@loginUsername": {
+    "description": "The title of the username field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "loginPassword": "Password",
+  "@loginPassword": {
+    "description": "The title of the password field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "loginFailed": "Login failed",
+  "@loginFailed": {
+    "description": "Error message when the login fails",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceTitle": "HvO-Connect Backend Service",
+  "@backendServiceTitle": {
+    "description": "Der Titel des Backend Service Page",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceUrl": "URL",
+  "@backendServiceUrl": {
+    "description": "Die URL des Backend Service",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceButton": "Speichern",
+  "@backendServiceButton": {
+    "description": "Der Titel des Speichern-Buttons",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceError": "Server error",
+  "@backendServiceError": {
+    "description": "Error message when the server returns an error",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceUrlEmpty": "Server url is empty",
+  "@backendServiceUrlEmpty": {
+    "description": "Error message when the server url is empty",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceUrlInvalid": "Server url is invalid",
+  "@backendServiceUrlInvalid": {
+    "description": "Error message when the server url is invalid",
+    "type": "text",
+    "placeholders": {}
+  },
+  "backendServiceUrlNotReachable": "Server url is not reachable",
+  "@backendServiceUrlNotReachable": {
+    "description": "Error message when the server url is not reachable",
+    "type": "text",
+    "placeholders": {}
+  },
+  "logoutError": "Logout failed",
+  "@logoutError": {
+    "description": "Error message when the logout fails",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorRefreshToken": "Authentication token refreshing error",
+  "@errorRefreshToken": {
+    "description": "Error message when the authentication token refresh fails",
+    "type": "text",
+    "placeholders": {}
+  },
+  "logoutTitle": "Logout",
+  "@logoutTitle": {
+    "description": "Logout",
+    "type": "text",
+    "placeholders": {}
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Profile view of logged in user",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorFetchingUserInfo": "Failed to load userinfo, logged in?",
+  "@errorFetchingUserInfo": {
+    "description": "Error message when userinfo isn't available from backend",
+    "type": "text",
+    "placeholders": {}
+  },
+  "notEnoughPermissions": "Error while loading page, you have no permission.",
+  "@notEnoughPermissions": {
+    "description": "Error message when role \"Leiter\" is needed",
+    "type": "text",
+    "placeholders": {}
+  },
+  "verifiedHint": "Verified",
+  "@verifiedHint": {
+    "description": "shows verified hint with icon",
+    "type": "text",
+    "placeholders": {}
+  },
+  "profileGroupAndRoleTitle": "Group(s)",
+  "@groupAndRoleTitle": {
+    "description": "shows Groups & Roles in profile",
+    "type": "text",
+    "placeholders": {}
+  },
+  "profileEmailTitle": "Email",
+  "@emailTitle": {
+    "description": "shows email in profile",
+    "type": "text",
+    "placeholders": {}
+  },
+  "profileNameTitle": "Name",
+  "@NameTitle": {
+    "description": "shows name in profile",
+    "type": "text",
+    "placeholders": {}
+  },
+  "profileHeaderTitle": "User",
+  "@profileHeaderTitle": {
+    "description": "shows header Userinfo in profile",
+    "type": "text",
+    "placeholders": {}
+  },
+  "profileAdditionalFunctions": "Additional features",
+  "@profileAdditionalFunctions": {
+  "description": "shows header Additional features in profile (only visible for Leiter role)",
+   "type": "text",
+   "placeholders": {}
+  },
+  "profileCreateProtocolTemplateButton": "Protocol templates",
+  "@profileCreateProtocolTemplateButton": {
+   "description": "to create a new protocol template",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplatePageTitle": "Protocol templates",
+  "@protocolTemplatePageTitle": {
+   "description": "Title",
+   "type": "text",
+   "placeholders": {}
+  },
+  "createProtocolTemplatePageTitle": "Create protocol template",
+  "@createProtocolTemplatePageTitle": {
+   "description": "Title",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplates": "Existing templates",
+  "@protocolTemplates": {
+   "description": "Header",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateNameAndDescription": "Designations",
+  "@protocolTemplateNameAndDescription": {
+   "description": "Designations for example Name,...",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateNameLabel": "Protocol name",
+  "@protocolTemplateNameLabel": {
+   "description": "Protocol name",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateDescriptionLabel": "Protocol description",
+  "@protocolTemplateDescriptionLabel": {
+   "description": "Protocol description",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateCategories": "Created categories",
+  "@protocolTemplateCategories": {
+   "description": "shoues already created categories (header)",
+   "type": "text",
+   "placeholders": {}
+  },
+  "addCategoryButton": "Add category",
+  "@addCategoryButton": {
+   "description": "Add category button",
+   "type": "text",
+   "placeholders": {}
+  },
+  "addProtocolTemplateButton": "Add template",
+  "@addProtocolTemplateButton": {
+   "description": "Add template button",
+   "type": "text",
+   "placeholders": {}
+  },
+  "discardButton": "Discard",
+   "@discardButton": {
+    "description": "button (discard)",
+    "type": "text",
+    "placeholders": {}
+   },
+   "saveButton": "Save",
+   "@saveButton": {
+    "description": "button (save)",
+    "type": "text",
+    "placeholders": {}
+   },
+   "discardConfirmationTitle": "Are you sure, you want to discard everything?",
+   "@discardConfirmationTitle": {
+    "description": "Titel (discard)",
+    "type": "text",
+    "placeholders": {}
+   },
+   "discardConfirmationContent": "Cannot be undone!",
+   "@discardConfirmationContent": {
+    "description": "Content (discard)",
+    "type": "text",
+    "placeholders": {}
+   },
+   "cancel": "Cancel",
+   "@cancel": {
+    "description": "discard",
+    "type": "text",
+    "placeholders": {}
+   },
+   "saveConfirmationTitle": "Save permanently?",
+   "@saveConfirmationTitle": {
+    "description": "Titel (save)",
+    "type": "text",
+    "placeholders": {}
+   },
+   "saveConfirmationContent": "You can edit this later.",
+   "@saveConfirmationContent": {
+    "description": "Content (save)",
+    "type": "text",
+    "placeholders": {}
+   },
+   "confirm": "Yes",
+   "@confirm": {
+    "description": "save",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateSavedSuccessfully": "Protocol template saved.",
+   "@protocolTemplateSavedSuccessfully": {
+    "description": "Message for successfully safed protocol template",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateSaveError": "Protocol template could not be saved. All settings per field made?",
+   "@protocolTemplateSaveError": {
+    "description": "Message for failed protocol template save action",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateDiscarded": "Protocol template was discarded.",
+   "@protocolTemplateDiscarded": {
+    "description": "Message for sucessfully discarded protocol template action",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateCategoriesCategoryName": "Category name",
+   "@protocolTemplateCategoriesCategoryName": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateCategoriesCreateCategory": "Create category",
+   "@protocolTemplateCategoriesCreateCategory": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateCategoriesAddFieldButton": "Add field",
+   "@protocolTemplateCategoriesAddFieldButton": {
+    "description": "Button",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateFieldWidgetName": "Name",
+   "@protocolTemplateFieldWidgetName": {
+    "description": "Input field",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateFieldWidgetMandatory": "Mandatory",
+   "@protocolTemplateFieldWidgetMandatory": {
+    "description": "button",
+    "type": "text",
+    "placeholders": {}
+   },
+   "protocolTemplateFieldWidgetDeactivateMandatory": "Mandatory deactivatable",
+   "@protocolTemplateFieldWidgetDeactivateMandatory": {
+    "description": "button",
+    "type": "text",
+    "placeholders": {}
+   },
+   "notAbleToDeactivateMandatory": "Must be mandatory at first.",
+   "@notAbleToDeactivateMandatory": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+   },
+   "databaseInitError": "Error. Restrictions may occur when saving locally.",
+   "@databaseInitError": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteTemplateConfirmationTitle": "Delete permanently?",
+   "@deleteTemplateConfirmationTitle": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteTemplateConfirmationContent": "CARE, nobody will have access to this template after this action. If you are not authorized to delete this protocol template for all groups, only those groups for which there are sufficient deletion permission will be removed.",
+   "@deleteTemplateConfirmationContent": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "unnamedTemplateTag": "#",
+   "@unnamedTemplateTag": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "noTemplatesMessage": "No templates yet.",
+   "@noTemplatesMessage": {
+    "description": "Message",
+    "type": "text",
+    "placeholders": {}
+   },
+   "templateDeletedSuccessfully": "Template deleted.",
+   "@templateDeletedSuccessfully": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteTemplateError": "Error while deleting template.",
+   "@deleteTemplateError": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+   },
+   "templatesFetchError": "Error while loading templates.",
+   "@templatesFetchError": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+   },
+   "templateCategoryLoadError": "Error while loading categories, nothing existing yet?",
+   "@templateCategoryLoadError": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+   },
+   "templateFieldLoadError": "Error while loading fields, nothing existing yet?",
+   "@templateFieldLoadError": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteCategoryTitle": "Remove category?",
+   "@deleteCategoryTitle": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteCategoryContent": "Category is getting removed, but can be recreated at any time.",
+   "@deleteCategoryContent": {
+    "description": "Content",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteFieldTitle": "Remove field?",
+   "@deleteFieldTitle": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "deleteFieldContent": "Field is getting removed, but can be recreated at any time.",
+   "@deleteFieldContent": {
+    "description": "Content",
+    "type": "text",
+    "placeholders": {}
+   },
+   "categoryDeletedSuccessfully": "Category was removed.",
+   "@categoryDeletedSuccessfully": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+   },
+   "templateNewName": "New template",
+   "@templateNewName": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+   "templateNewDescription": "Description...",
+    "@templateNewDescription": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+   },
+  "localAuthErrorHardware": "No security features are available or enabled on this device.",
+  "@localAuthErrorHardware": {
+    "description": "Error message when hardware is not supported",
+    "type": "text",
+    "placeholders": {}
+  },
+  "localAuthErrorEnrolled": "No biometrics enrolled",
+  "@localAuthErrorEnrolled": {
+    "description": "Error message when no biometrics are enrolled",
+    "type": "text",
+    "placeholders": {}
+  },
+  "localAuthErrorOS": "OS not supported for biometrics",
+  "@localAuthErrorOS": {
+    "description": "Error message when OS is not supported for biometrics",
+    "type": "text",
+    "placeholders": {}
+  },
+  "localAuthError": "Biometric authentication failed",
+  "@localAuthError": {
+    "description": "Error message when biometric authentication fails",
+    "type": "text",
+    "placeholders": {}
+  },
+  "goToBackendService": "Go to Backend Service",
+  "@goToBackendService": {
+    "description": "Button to navigate to the Backend Service page",
+    "type": "text",
+    "placeholders": {}
+  },
+  "systemOfflineMessage": "Server connection lost, problems may occur.",
+  "@systemOfflineMessage": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+  },
+  "titleSaveToBackendAndLocalDbFailed": "Connection lost...",
+  "@titleSaveToBackendAndLocalDbFailed": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+  },
+  "contentSaveToBackendAndLocalDbFailed": "We will redirect you back to the profile page.",
+  "@contentSaveToBackendAndLocalDbFailed": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+  },
+  "confirmTextSaveToBackendAndLocalDbFailed": "Got it",
+  "@confirmTextSaveToBackendAndLocalDbFailed": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+  },
+  "cancleTextSaveToBackendAndLocalDbFailed": "I want to stay",
+  "@cancleTextSaveToBackendAndLocalDbFailed": {
+    "description": "Info",
+    "type": "text",
+    "placeholders": {}
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "appTheme": "Theme mode",
+  "@appTheme": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Button text",
+    "type": "text",
+    "placeholders": {}
+  },
+  "themeSystemDefault": "System default",
+  "@themeSystemDefault": {
+    "description": "Button text",
+    "type": "text",
+    "placeholders": {}
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Button text",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateEditFieldInCategoryHeader": "Edit field",
+  "@protocolTemplateEditFieldInCategoryHeader": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateChooseFieldType": "Choose field type",
+  "@protocolTemplateChooseFieldType": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsBasic": "Basic:",
+  "@protocolTemplateFieldsBasic": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsAdvanced": "Field specific settings:",
+  "@protocolTemplateFieldsAdvanced": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsOption": "Option",
+  "@protocolTemplateFieldsOption": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsAddOptions": "Add option",
+  "@protocolTemplateFieldsAddOptions": {
+    "description": "Text button",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsOptions": "Options",
+  "@protocolTemplateFieldsOptions": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsAddress": "Adress",
+  "@protocolTemplateFieldsAddress": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+   "protocolTemplateFieldsStreet": "Street",
+   "@protocolTemplateFieldsStreet": {
+    "description": "Text",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldsNumber": "Number",
+     "@protocolTemplateFieldsNumber": {
+      "description": "Text",
+      "type": "text",
+      "placeholders": {}
+    },
+   "protocolTemplateFieldsCity": "City",
+   "@protocolTemplateFieldsCity": {
+    "description": "Text",
+    "type": "text",
+    "placeholders": {}
+  },
+   "protocolTemplateFieldsZipCode": "ZipCode",
+   "@protocolTemplateFieldsZipCode": {
+    "description": "Text",
+    "type": "text",
+    "placeholders": {}
+  },
+   "protocolTemplateFieldsCountry": "Country",
+   "@protocolTemplateFieldsCountry": {
+    "description": "Text",
+    "type": "text",
+    "placeholders": {}
+  },
+   "protocolTemplateFieldsProcessNumber": "Process number",
+   "@protocolTemplateFieldsProcessNumber": {
+    "description": "labeltext",
+    "type": "text",
+    "placeholders": {}
+  },
+   "protocolTemplateFieldRegexLable": "Field limitations",
+   "@protocolTemplateFieldRegexLable": {
+    "description": "labeltext",
+    "type": "text",
+    "placeholders": {}
+  },
+  "regexCustomLabel": "Own limitation",
+  "@regexCustomLabel": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "regexOnlyLetters": "Only letters",
+  "@regexOnlyLetters": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "regexOnlyNumbers": "Only numbers",
+  "@regexOnlyNumbers": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "regexLettersAndNumbers": "Only letters & numbers",
+  "@regexLettersAndNumbers": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateFieldsFirstname": "Name",
+  "@protocolTemplateFieldsFirstname": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateFieldsLastname": "Surname",
+  "@protocolTemplateFieldsLastname": {
+   "description": "labeltext",
+  "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateFieldsBirthday": "Born at",
+  "@protocolTemplateFieldsBirthday": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateFieldsPersonalData": "Personal specific data",
+  "@protocolTemplateFieldsPersonalData": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateFieldOwnText": "Allow own option",
+  "@protocolTemplateFieldOwnText": {
+   "description": "labeltext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateSingleUserSelectInfoMessage": "This field is used to select employees in the same group. Only one selection can be made.",
+  "@protocolTemplateSingleUserSelectInfoMessage": {
+   "description": "infotext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateMultipleUserSelectInfoMessage": "This field is used to select employees in the same group. Any number of selections can be made.",
+  "@protocolTemplateMultipleUserSelectInfoMessage": {
+   "description": "infotext",
+   "type": "text",
+   "placeholders": {}
+  },
+  "textFieldLabel": "Text",
+  "@textFieldLabel": {
+    "description": "Label for the text field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "singleSelectFieldLabel": "Single selection",
+  "@singleSelectFieldLabel": {
+    "description": "Label for the single select field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "multiSelectFieldLabel": "Multiple selection",
+  "@multiSelectFieldLabel": {
+    "description": "Label for the multi select field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "addressFieldLabel": "Address field",
+  "@addressFieldLabel": {
+    "description": "Label for the address field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "processNumberFieldLabel": "Process number (unique)",
+  "@processNumberFieldLabel": {
+    "description": "Label for the process number field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "personalDataFieldLabel": "Personal data field",
+  "@personalDataFieldLabel": {
+    "description": "Label for the personal data field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "singleUserSelectFieldLabel": "Single employee selection",
+  "@singleUserSelectFieldLabel": {
+    "description": "Label for the single user select field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "multipleUserSelectFieldLabel": "Multiple employee selection",
+  "@multipleUserSelectFieldLabel": {
+    "description": "Label for the multiple user select field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "timeFieldLabel": "Time",
+  "@timeFieldLabel": {
+    "description": "Label for the time field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "dateFieldLabel": "Date",
+  "@dateFieldLabel": {
+    "description": "Label for the date field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "timestampFieldLabel": "Timestamp (current)",
+  "@timestampFieldLabel": {
+    "description": "Label for the timestamp",
+    "type": "text",
+    "placeholders": {}
+  },
+  "signatureFieldLabel": "Signature",
+  "@signatureFieldLabel": {
+    "description": "Label for the signature",
+    "type": "text",
+    "placeholders": {}
+  },
+  "measurementsFieldLabel": "Measurements (medical)",
+  "@measurementsFieldLabel": {
+    "description": "Label for the measurements",
+    "type": "text",
+    "placeholders": {}
+  },
+  "checkboxFieldLabel": "Checkbox",
+  "@checkboxFieldLabel": {
+    "description": "Label for the Checkbox field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "yesNoFieldLabel": "Yes/No",
+  "@yesNoFieldLabel": {
+    "description": "Label for the Yes/No field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldTextInfo": "This field is used to enter text.",
+  "@protocolTemplateFieldTextInfo": {
+    "description": "Label for the Text field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldSingleSelectInfo": "This field offers selectable options. Only one option can be selected.",
+  "@protocolTemplateFieldSingleSelectInfo": {
+    "description": "Label for the SingleSelect",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldMultipleSelectInfo": "This field offers multiple selectable options. Several options can be selected.",
+  "@protocolTemplateFieldMultipleSelectInfo": {
+    "description": "Label for the MultipleSelect",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldAdressInfo": "This field is used to enter address data.",
+  "@protocolTemplateFieldAdressInfo": {
+    "description": "Label for the address",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldProcessNumberInfo": "This field is used to enter process/operation numbers. These are usually unique and are not duplicated.",
+  "@protocolTemplateFieldProcessNumberInfo": {
+    "description": "Label for the process number",
+    "type": "text",
+    "placeholders": {}
+  },
+   "protocolTemplateFieldTimeInfo": "This field is used to record time values. A time can be selected.",
+   "@protocolTemplateFieldTimeInfo": {
+    "description": "Info text for the time field",
+    "type": "text",
+    "placeholders": {}
+   },
+  "protocolTemplateFieldDateInfo": "This field is used to record date values. A date can be selected.",
+  "@protocolTemplateFieldDateInfo": {
+    "description": "Info text for the time field",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldTimestampInfo": "This field is used to enter the current time. The current time can be selected with one click.",
+  "@protocolTemplateFieldTimestampInfo": {
+    "description": "Label für die aktuelle Zeit",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldSignatureInfo": "This field is used to enter a signature.",
+  "@protocolTemplateFieldSignatureInfo": {
+    "description": "Label für eine Unterschrift",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldMeasurementsInfo": "This field is used to record various measurement data (medical). Several measured values can be selected.",
+  "@protocolTemplateFieldMeasurementsInfo": {
+    "description": "Label für Messdaten (Medizinisch)",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldYesNoInfo": "This field allows you to select YES or NO. The field name can be used as a question.",
+  "@protocolTemplateFieldYesNoInfo": {
+    "description": "Label for YesNo",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldCheckboxInfo": "This field is used to enter information or, for example, to accept certain conditions using a checkbox []. Please write the question/info in the name field.",
+  "@protocolTemplateFieldCheckboxInfo": {
+    "description": "Label for Checkbox",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldMeasurementFieldsLabel": "Select measurement fields",
+  "measurementFieldHeartRate": "Heart Rate",
+  "measurementFieldPulse": "Pulse",
+  "measurementFieldSpo2": "Oxygen Saturation (SPO2)",
+  "measurementFieldTemperature": "Temperature",
+  "measurementFieldNIBP": "Non-invasive Blood Pressure (NIBP)",
+  "measurementFieldIBP": "Invasive Blood Pressure (IBP)",
+  "measurementFieldSPCO": "Carbon Monoxide (SPCO)",
+  "measurementFieldETCO2": "End-Tidal CO2 (etCO2)",
+  "measurementFieldBZ": "Blood Sugar (BZ)",
+  "measurementFieldAF": "Respiratory Rate (AF)",
+
+  "fillTemplateOverviewTitle": "All templates",
+  "@fillTemplateOverviewTitle": {
+    "description": "Title",
+    "type": "text",
+    "placeholders": {}
+  },
+  "fillTemplateOverviewHeader": "Choose template",
+  "@fillTemplateOverviewHeader": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateIndividualNameField": "Individual term",
+  "@protocolTemplateIndividualNameField": {
+    "description": "Placeholder",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolTemplateFieldExtraInfo": "CARE! Individual terms must be adjusted! If this is not done, a predefined value is selected for this.",
+  "@protocolTemplateFieldExtraInfo": {
+    "description": "Placeholder",
+    "type": "text",
+    "placeholders": {}
+  },
+  "mandatoryFieldsLabel": "Mandatory fields remaining",
+  "@mandatoryFieldsLabel": {
+    "description": "Placeholder",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolSuccessfullySaved": "Protocol sent.",
+  "@protocolSuccessfullySaved": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolSaveFailed": "Sending protocol failed. All fields empty?",
+  "@protocolSaveFailed": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolSaveFailedDueToNotFilledMandatoryFields": "Failed, not all mandatory fields are filled, only temporary saved!",
+  "@protocolSaveFailedDueToNotFilledMandatoryFields": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+  },
+  "saveProtocol": "Save",
+  "@saveProtocol": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolLoadError": "Error loading protocols, offline?",
+  "@protocolLoadError": {
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+  },
+  "noProtocolsAvailable": "There are no protocols yet.",
+  "@noProtocolsAvailable":{
+    "description": "Notification",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolListHeader": "Protocols",
+  "@protocolListHeader": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "loadMore": "Load more",
+  "@loadMore": {
+    "description": "Header",
+    "type": "text",
+    "placeholders": {}
+  },
+  "noCategoriesMessage": "There are no categories existing in this protocol.",
+  "@noCategoriesMessage": {
+   "description": "Message",
+   "type": "text",
+   "placeholders": {}
+  },
+  "categoriesTitle": "Categories",
+  "@categoriesTitle": {
+   "description": "Title",
+   "type": "text",
+   "placeholders": {}
+  },
+  "categoriesOverviewHeader": "Categories",
+  "@categoriesOverviewHeader": {
+   "description": "Header",
+   "type": "text",
+   "placeholders": {}
+  },
+  "fillableFieldsHeader": "Fields",
+  "@fillableFieldsHeader": {
+   "description": "Header",
+   "type": "text",
+   "placeholders": {}
+  },
+  "noFieldsMessage": "There are no fields existing in this category...this cannot be corrent.",
+  "@noFieldsMessage": {
+   "description": "Header",
+   "type": "text",
+   "placeholders": {}
+  },
+  "mandatoryFieldIconTooltip": "Mandatory field",
+  "@mandatoryFieldIconTooltip": {
+   "description": "Tooltip",
+   "type": "text",
+   "placeholders": {}
+  },
+  "activateMandatory": "Activate mandatory field again.",
+  "@activateMandatory": {
+   "description": "Tooltip",
+   "type": "text",
+   "placeholders": {}
+  },
+  "deactivateMandatory": "Deactivate mandatory field.",
+  "@deactivateMandatory": {
+   "description": "Tooltip",
+   "type": "text",
+   "placeholders": {}
+  },
+  "yesOption": "Yes",
+  "@yesOption": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "noOption": "No",
+  "@noOption": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldTimestampPlaceholder": "No timestamp selected",
+  "@protocolFillableFieldTimestampPlaceholder": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldTimestampSetButton": "Capture time",
+  "@protocolFillableFieldTimestampSetButton": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldTimeNoSelection": "No time selected",
+  "@protocolFillableFieldTimeNoSelection": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldTimeSetButton": "Set time",
+  "@protocolFillableFieldTimeSetButton": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldSingleSelectPlaceholder": "Make a selection",
+  "@protocolFillableFieldSingleSelectPlaceholder": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldSingleSelectCustom": "Other",
+  "@protocolFillableFieldSingleSelectCustom": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldSingleSelectCustomInput": "Own option",
+  "@protocolFillableFieldSingleSelectCustomInput": {
+   "description": "Placeholder",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldMultiSelectAddCustom": "Add own option",
+  "@protocolFillableFieldMultiSelectAddCustom": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldSingleSelectClearSelection": "Deselect",
+  "@protocolFillableFieldSingleSelectClearSelection": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldInput": "Fill here",
+  "@protocolFillableFieldInput": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldDatePlaceholder": "No date selected",
+  "@protocolFillableFieldDatePlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldDateSetButton": "Set date",
+  "@protocolFillableFieldDateSetButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldBirthdatePlaceholder": "not selected yet",
+  "@protocolFillableFieldBirthdatePlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldSetButton": "Set now",
+  "@protocolFillableFieldSetButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldCountryPlaceholder": "not selected yet",
+  "@protocolFillableFieldCountryPlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolRegexNotMatchedError": "Wrong format or impossible value!",
+  "@protocolRegexNotMatchedError": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldSingleUserDialogTitle": "User selection",
+  "@protocolFillableFieldSingleUserDialogTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldNoUsersAvailableOrError": "An error has occurred or there are no users in the same group.",
+  "@protocolFillableFieldNoUsersAvailableOrError": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableEmployeeSetButton": "Select employees",
+  "@protocolFillableEmployeeSetButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldPlaceholder": "Bisher kein Mitarbeiter gewählt",
+  "@protocolFillableFieldPlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableFieldClearSelection": "Auswahl entfernen",
+  "@protocolFillableFieldClearSelection": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "status": "Status",
+  "@status": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "version": "Version",
+  "@version": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "mandatory": "Mandatory",
+  "@mandatory": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "ableToDeactivateMandatory": "Mandatory deactivatable",
+  "@ableToDeactivateMandatory": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "previousCategory": "Previous",
+  "@previousCategory": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "nextCategory": "Next",
+  "@nextCategory": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolNotAllMandatoryFilledTitle": "Save as draft?",
+  "@protocolNotAllMandatoryFilledTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolNotAllMandatoryFilledContent": "The protocol is saved as a draft and can be edited again later.",
+  "@protocolNotAllMandatoryFilledContent": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "isDraft": "Draft",
+  "@isDraft": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "metadataLoadingInWebError": "Metadata could not be received correctly. Please contact you admin or provider!",
+  "@metadataLoadingInWebError": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "defineProtocolNameTitle": "Set protocol name",
+  "@defineProtocolNameTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "defineProtocolNameInfo": "These fields can be used to determine the addition to the protocol name that will be used for a protocol (in the filled state). Only mandatory fields can be selected and it is limited to a maximum of 3! If nothing is selected, only the protocol name will be shown. The order can be changed! One example would be to select a type of process number (always the filled content of a field is shown later), which is then always appended to the protocol name.",
+  "@defineProtocolNameInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "defineProtocolNameButton": "Set protocol name",
+  "@defineProtocolNameButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "profileEvaluateProtocolTemplateButton": "Evaluate protocols",
+  "@profileEvaluateProtocolTemplateButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "approveProtocol": "Approve",
+  "@approveProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "declineProtocol": "Decline",
+  "@declineProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "enterComment": "Add comment",
+  "@enterComment": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "commentInfo": "Add comment to give the user instructions on what may not have been correct, etc. Especially relevant for rejected protocols.",
+  "@commentInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "approved": "Approved",
+  "@approved": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "notApproved": "Declined",
+  "@notApproved": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "mandatoryFieldDeactivatedTooltip": "Mandatory field has been deactivated.",
+  "@mandatoryFieldDeactivatedTooltip": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "noValuePlaceholder": " ",
+  "@noValuePlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "sentToEvaluate": "Sent",
+  "@sentToEvaluate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "fieldCount": "Number of fields",
+  "@fieldCount": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "profileBackendUrl": "Connected server",
+  "@profileBackendUrl": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "backToOverview": "Overview",
+  "@backToOverview": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolDeletionTitleQuestion": "Delete protocol?",
+  "@protocolDeletionTitleQuestion": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolDeletionContentQuestion": "This cannot be undone. The protocol cannot be evaluated either.",
+  "@protocolDeletionContentQuestion": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "saveAsDraft": "Save as draft",
+  "@saveAsDraft": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolSavedOffline": "No server connection, protocol stored locally.",
+  "@protocolSavedOffline": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineNoticeTitle": "Attention, no server connection!",
+  "@offlineNoticeTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineNoticeMessage": "Protocols are now saved locally, you can continue as normal. You can find your local protocols under Home -> Fill Protocols -> Local Protocols",
+  "@offlineNoticeMessage": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "okOption": "Ok",
+  "@okOption": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "localProtocolsPage": "Local Protocols",
+  "@localProtocolsPage": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineProtocolSyncTitleQuestion": "Synchronize protocol with server?",
+  "@offlineProtocolSyncTitleQuestion": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineProtocolSyncContentQuestion": "If not all mandatory fields are filled in, the protocol is sent as a draft.",
+  "@offlineProtocolSyncContentQuestion": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "downloadProtocol": "Download protocol",
+  "@downloadProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "downloadProtocolName": "Protocol",
+  "@downloadProtocolName": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "settingsButton": "Settings",
+  "@settingsButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "backToCategoryOverview": "Back to category overview",
+  "@backToCategoryOverview": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateApprovalProcessLabel": "Disable/enable evaluation",
+  "@protocolTemplateApprovalProcessLabel": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "templateSettingsLanguageInfo": "The language setting here refers exclusively to the language on the PDF at the end. Field names and entries are NOT translated.",
+  "@templateSettingsLanguageInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "templateSettingsApprovalProcessInfo": "The approval setting refers to whether a protocol must go through an approval process (acceptance/rejection of a leading position) or is directly considered approved.",
+  "@templateSettingsApprovalProcessInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "watchComment": "Comment",
+  "@watchComment": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "profileConfigureGroupsAndRolesButton": "Configure permissions",
+  "@profileConfigureGroupsAndRolesButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorPushingNewGroup": "Group could not be created",
+  "@errorPushingNewGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewGroupPlaceholder": "Group name",
+  "@configureGroupsAndRolesPostNewGroupPlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewGroupButton": "Create group",
+  "@configureGroupsAndRolesPostNewGroupButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesGroupHeader": "Groups",
+  "@configureGroupsAndRolesGroupHeader": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesUserHeader": "User",
+  "@configureGroupsAndRolesUserHeader": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesErrorLoadingGroup": "Group could not be loaded.",
+  "@configureGroupsAndRolesErrorLoadingGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesErrorNoGroups": "No Groups available.",
+  "@configureGroupsAndRolesErrorNoGroups": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAddMember": "Edit user",
+  "@configureGroupsAndRolesAddMember": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesRemoveMember": "Remove user",
+  "@configureGroupsAndRolesRemoveMember": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAddRole": "Add role",
+  "@configureGroupsAndRolesAddRole": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesEditRoles": "Edit permissions",
+  "@configureGroupsAndRolesEditRoles": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesUserHeaderSpecific": "Member specific actions",
+  "@configureGroupsAndRolesUserHeaderSpecific": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesGroupHeaderSpecific": "Permission specific actions",
+  "@configureGroupsAndRolesGroupHeaderSpecific": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorPushingNewPermissionToGroup": "Permission could not be changed.",
+  "@errorPushingNewPermissionToGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesFirstColumn": "Permission",
+  "@configureGroupsAndRolesFirstColumn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesSecondColumn": "Description",
+  "@configureGroupsAndRolesSecondColumn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesThirdColumn": "Action",
+  "@configureGroupsAndRolesThirdColumn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesRemove": "Remove",
+  "@configureGroupsAndRolesRemove": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAdd": "Add",
+  "@configureGroupsAndRolesAdd": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "permissionReadProtocolsDescription": "Allows reading protocols",
+  "permissionWriteProtocolsDescription": "Allows editing and creating new protocols",
+  "permissionFullAccessProtocolsDescription": "Grants full access to protocols (read and write)",
+  "permissionReadGroupProtocolsDescription": "Allows reading protocols of group members",
+  "permissionWriteGroupProtocolsDescription": "Allows editing protocols of group members",
+  "permissionFullAccessGroupProtocolsDescription": "Grants full access to group protocols (read and write)",
+  "permissionManageProtocolsDescription": "Allows managing protocols and the approval system",
+  "permissionWriteTemplatesDescription": "Allows editing and creating protocol templates",
+  "permissionReadTemplatesDescription": "Allows reading protocol templates",
+  "permissionFullAccessTemplatesDescription": "Grants full access to templates (read and write)",
+  "permissionManageTemplatesDescription": "Allows deleting templates",
+  "permissionCreateRoleDescription": "Allows creation of roles and assigning permissions (only those the user possesses)",
+  "permissionManageGroupDescription": "Allows general group adjustments such as renaming",
+  "permissionCreateGroupDescription": "Allows creating new groups",
+
+  "errorFetchingPermissionsForGroup": "No permissions found, there may be none.",
+  "@errorFetchingPermissionsForGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorFetchingUserSearch": "No users found, internet connected?",
+  "@errorFetchingUserSearch": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesEditUser": "Edit member",
+  "@configureGroupsAndRolesEditUser": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectAll": "Select all",
+  "@selectAll": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "deselectAll": "Deselect all",
+  "@deselectAll": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "memberInfoForGroupEditor": "To add a user to this group, they must first be selected using the search field. The roles available to this group can then be selected. ATTENTION: This user will then have exactly the permissions assigned to the role.",
+  "@memberInfoForGroupEditor": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "permissionInfoForGroupEditor": "The roles that will be available to a group later can be created here. Permissions can be added to each role. ATTENTION: The users in the group do not automatically receive every role that is added to the group.",
+  "@permissionInfoForGroupEditor": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "searchUserForGroup": "Search user (id, Name)",
+  "@searchUserForGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAvailableRoles": "Adjust permissions",
+  "@configureGroupsAndRolesAvailableRoles": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectedUserFromSystem": "Choosen user",
+  "@selectedUserFromSystem": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "changeSelectedUserFromSystem": "Change user",
+  "@changeSelectedUserFromSystem": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewRolePlaceholder": "Role name",
+  "@configureGroupsAndRolesPostNewRolePlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewRoleButton": "Add role",
+  "@configureGroupsAndRolesPostNewRoleButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesRemoveSpecificRole": "Remove",
+  "@configureGroupsAndRolesRemoveSpecificRole": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAddSpecificRole": "Add",
+  "@configureGroupsAndRolesAddSpecificRole": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "applicationRolesTitle": "System-wide roles",
+  "@applicationRolesTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "applicationRolesInfo": "PLEASE NOTE! System-wide roles overwrite group roles and their permissions, which means that if a user is assigned to a system-wide role with permission X, he has this permission for ALL existing groups. We therefore recommend creating an ADMIN role at the beginning and removing all permissions from the Default_ApplicationRole (a newly created user is automatically in this default role).",
+  "@applicationRolesInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorLoggingOut": "Unfortunately, this did not work. Not allowed without an active server connection!",
+  "@errorLoggingOut": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "systemBackOnlineMessage": "Connected.",
+  "@systemBackOnlineMessage": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineAccessExpiresIn": "Offline access expires in ",
+  "@offlineAccessExpiresIn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineAccessExpiresInSuffix": " days.",
+  "@offlineAccessExpiresInSuffix": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateSettingsGroups": "Only the groups selected here will later be able to use the protocol template. Please note that only users with sufficient permissions may manipulate these groups! You can also copy this protocol template for your own group.",
+  "@protocolTemplateSettingsGroups": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "templateSettingsReminder": "Please check the settings before saving.",
+  "@templateSettingsReminder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipelineError": "Error processing the image.",
+  "@measurementsMlPipelineError": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipeline": "Fill automatically",
+  "@measurementsMlPipeline": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipelineLoading": "...",
+  "@measurementsMlPipelineLoading": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "pickFromGallery": "Choose from galerie",
+  "@pickFromGallery": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "takePhoto": "Take picture",
+  "@takePhoto": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipelineInfo": "Please note that this function is currently only possible with our own block.\n\nTo achieve better results, the picture should be taken as straight as possible and with good exposure.",
+  "@measurementsMlPipelineInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "pickVitalString": "Several values recognized, which one should be adopted?",
+  "@pickVitalString": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "pickString": "Adopt",
+  "@pickString": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "forcedLogoutTitle": "Force logout?",
+  "@forcedLogoutTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "forcedLogoutContent": "This action cannot be revoked. ALL local data will be irretrievably deleted! Only do this if there is no other option.",
+  "@forcedLogoutContent": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "loginWaitTitle": "Login in progress...",
+  "@loginWaitTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableMultiSelectButton": "Make selection",
+  "@protocolFillableMultiSelectButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableMultiSelectPlaceholder": "Nothing selected yet",
+  "@protocolFillableMultiSelectPlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "navBarItemStats": "Statistics",
+  "@navBarItemStats": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "dialogTitleAbortProtocol": "Please note!",
+  "@dialogTitleAbortProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "dialogTextAbortProtocol": "All unsaved entries are going to be lost. Do you still want to head back?",
+  "@dialogTextAbortProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectTemplate": "Choose protocol",
+  "@selectTemplate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateStatsInfo": "To display statistics for a specific protocol, please select.",
+  "@protocolTemplateStatsInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolGroupSelector": "Choose group",
+  "@protocolGroupSelector": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectGroupExplanation": "The protocol is going to be configured for the selected group.",
+  "@selectGroupExplanation": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectStartDate": "Select start date",
+  "@selectStartDate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectEndDate": "Select end date",
+  "@selectEndDate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "statsBasic": "Basic statistics",
+          "@statsBasic": {
+           "description": "Text",
+           "type": "text",
+           "placeholders": {}
+        },
+  "statsBasicSum": "Number of filled protocols",
+  "@statsBasicSum": {
+    "description": "Basic statistics - total filled",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicAvg": "Average per day",
+  "@statsBasicAvg": {
+    "description": "Basic statistics - average per day",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicBestWeekday": "Most frequent weekdays",
+  "@statsBasicBestWeekday": {
+    "description": "Basic statistics - best weekdays",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicAllWeekdays": "All weekdays",
+  "@statsBasicAllWeekdays": {
+    "description": "Basic statistics - all weekdays",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicAvgWeekdayHour": "Average per hour by weekday",
+  "@statsBasicAvgWeekdayHour": {
+    "description": "Basic statistics - hourly weekday average",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicHour": "Hour",
+  "@statsBasicHour": {
+    "description": "Unit hour",
+    "type": "text",
+    "placeholders": {}
+  },
+  "monday": "Monday",
+  "@monday": {
+    "description": "Weekday Monday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "tuesday": "Tuesday",
+  "@tuesday": {
+    "description": "Weekday Tuesday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "wednesday": "Wednesday",
+  "@wednesday": {
+    "description": "Weekday Wednesday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "thursday": "Thursday",
+  "@thursday": {
+    "description": "Weekday Thursday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "friday": "Friday",
+  "@friday": {
+    "description": "Weekday Friday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "saturday": "Saturday",
+  "@saturday": {
+    "description": "Weekday Saturday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "sunday": "Sunday",
+  "@sunday": {
+    "description": "Weekday Sunday",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsExecute": "Load statistics",
+  "@statsExecute": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolDeletionFailed": "Deletion failed",
+  "@protocolDeletionFailed": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "noLongerMemberInfo": "Access restricted – You are the creator but no longer a member of the group",
+  "@noLongerMemberInfo": {
+      "description": "",
+      "type": "text",
+      "placeholders": {}
+  },
+  "settingsSaveError": "Protocol could not be saved, all fields filled? Do you have sufficient group permissions? Note that a protocol can be copied for your own group.",
+  "@settingsSaveError": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "copyTemplateToMyGroups": "Copy protocol template",
+  "@copyTemplateToMyGroups": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorcopyingGroup": "Protocol template could not be copied, please contact the responsible admin.",
+  "@errorcopyingGroup": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "copyTemplateConfirmationContent": "The protocol template is copied to those groups in which sufficient editing authorizations are available.",
+  "@copyTemplateConfirmationContent": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "exportTemplateButton": "Export",
+  "@exportTemplateButton": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "exportTemplateConfirmationContent": "The protocol template will be downloaded and can later be imported as a new template.",
+  "@exportTemplateConfirmationContent": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorExportingTemplate": "Protocol template could not be exported.",
+  "@errorExportingTemplate": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "successExportingTemplate": "Protocol template exported.",
+  "@successExportingTemplate": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "importTemplateButton": "Import",
+  "@importTemplateButton": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorImportingTemplate": "Protocol template could not be imported.",
+  "@errorImportingTemplate": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "permissionReadStatisticsDescription": "Allows you to view statistics.",
+  "@permissionReadStatisticsDescription": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "oldTemplateError": "There is no longer a protocol template available for this protocol.",
+  "@oldTemplateError": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statisticsFetchError": "No statistics could be loaded for this protocol, possibly no completed protocols available.",
+  "@statisticsFetchError": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  }
+
+}
