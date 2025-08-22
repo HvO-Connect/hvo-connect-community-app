@@ -80,7 +80,7 @@ class _MyAppState extends State<MyApp> {
       child: Builder(
         builder: (context) {
           return MaterialApp(
-            title: 'HvO-Connect',
+            title: 'HvO-Connect-Community',
             theme: ThemeData(
               splashColor: Colors.transparent,
               highlightColor: Colors.transparent,
