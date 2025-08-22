@@ -5,9 +5,8 @@ the project and this repository. There is another repository named '**hvo-connec
 You will also need it.
 
 ### To get started:
-This repository can be used to **create** a webpage and an iOS/Android app (**frontend**).
-- Since there is a **public app** available in both the App Store and Play Store, you will **not need** to create your own app. 
-- To set up the web version, please check the **SETUP.md** file.
+This repository can be used to **create** a webapp (**frontend**).
+- To set up the webapp, please check the **SETUP.md** file.
 
 ### Important:
 We would also appreciate it if you read all the .md files,
