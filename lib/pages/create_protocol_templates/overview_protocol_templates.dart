@@ -5,7 +5,6 @@ import 'package:app/components/notification_bar.dart';
 import 'package:app/components/role_widget.dart';
 import 'package:app/pages/create_protocol_templates/edit_protocol_templates.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/nav_bar.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
