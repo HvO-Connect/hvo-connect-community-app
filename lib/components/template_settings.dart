@@ -163,7 +163,6 @@ class _ProtocolTemplateSettingsContentState extends State<ProtocolTemplateSettin
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!kIsWeb) ...[
             Align(
               alignment: Alignment.topRight,
               child: Padding(
@@ -229,7 +228,6 @@ class _ProtocolTemplateSettingsContentState extends State<ProtocolTemplateSettin
               ),
             ),
             const SizedBox(height: 8),
-          ],
           // Sprache
           buildSectionCard(
             AppLocalizations.of(context)!.language,

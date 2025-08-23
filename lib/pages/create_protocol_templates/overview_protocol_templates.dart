@@ -130,9 +130,8 @@ class _OverviewProtocolTemplatesPage extends State<OverviewProtocolTemplatesPage
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: kIsWeb ? MainAxisAlignment.end: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    if (!kIsWeb) ...[
                       ElevatedButton.icon(
                         icon: const Icon(Icons.file_upload),
                         label: Text(AppLocalizations.of(context)!.importTemplateButton),
@@ -181,7 +180,6 @@ class _OverviewProtocolTemplatesPage extends State<OverviewProtocolTemplatesPage
                           }
                         },
                       ),
-                    ],
                     ElevatedButton(
                       onPressed: () async {
                         try {
