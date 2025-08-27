@@ -11,6 +11,7 @@ import 'package:app/components/protocol_display_name_builder.dart';
 import 'package:app/components/role_widget.dart';
 import 'package:app/pages/fill_protocol_templates/categories_fillable_template.dart';
 import 'package:provider/provider.dart';
+import 'package:app/components/user_group_loader.dart';
 
 class OverviewEvaluateProtocolsPage extends StatefulWidget {
   const OverviewEvaluateProtocolsPage({super.key});
@@ -23,14 +24,20 @@ class OverviewEvaluateProtocolsPage extends StatefulWidget {
 class _OverviewEvaluateProtocolsPageState
     extends State<OverviewEvaluateProtocolsPage> {
   final DynamicFetcher fetcher = DynamicFetcher(endpoint: '/protocol/evaluate');
+  final UserGroupLoader groupLoader = UserGroupLoader();
   bool showNotch = false;
   List<Map<String, dynamic>> protocols = [];
+  List<Map<String, dynamic>> groupList = [];
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
     loadProtocolsAndTemplates();
+  }
+
+  Future<void> loadGroups() async {
+    groupList = await groupLoader.loadGroupsLocal();
   }
 
   Future<void> fetchProtocols() async {
@@ -58,6 +65,7 @@ class _OverviewEvaluateProtocolsPageState
 
     try {
       await fetchProtocols();
+      await loadGroups();
     } finally {
       setState(() {
         isLoading = false;
@@ -127,82 +135,118 @@ class _OverviewEvaluateProtocolsPageState
                                   final displayName = ProtocolDisplayNameBuilder().buildProtocolDisplayName(protocol);
 
                                   return Card(
-                                    child: Stack(
-                                      children: [
-                                        ListTile(
-                                            title: Text(
-                                              displayName,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .headlineSmall
-                                                  ?.copyWith(fontSize: 18),
-                                            ),
-                                            subtitle: Text(
-                                              '${DateFormatter().parseAndFormatDate(protocol['protocolModel']['date'])} '
-                                              '[${AppLocalizations.of(context)!.version}: '
-                                              '${protocol['protocolModel']['version']}]',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge,
-                                            ),
-                                            trailing: IconButton(
-                                              icon: const Icon(
-                                                  Icons
-                                                      .fact_check_rounded,
-                                                  color: Color(0xFF202020)),
-                                              onPressed: () async {
-                                                final categoryCount = (protocol['protocolModel']['Schema'] as List).length;
+                                    elevation: 4,
+                                    child: ListTile(
+                                      title: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            displayName,
+                                            style: Theme.of(context).textTheme.titleMedium,
+                                          ),
+                                          Text(
+                                            '${DateFormatter().parseAndFormatDate(protocol['protocolModel']['date'])} ',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium,
+                                          ),
+                                          if ((protocol['groupID'] as List?)?.isNotEmpty == true)
+                                            Wrap(
+                                              spacing: 6,
+                                              runSpacing: -8,
+                                              children: (protocol['groupID'] as List<dynamic>? ?? [])
+                                                  .whereType<String>()
+                                                  .map((groupId) {
+                                                final match = groupList.firstWhere(
+                                                      (g) => g['id'] == groupId,
+                                                  orElse: () => {},
+                                                );
+                                                final groupName = match['name'] ?? '–';
 
-                                                final dynamic rawGroupId = protocol['groupID'];
-                                                final String groupId = rawGroupId.first.toString();
-
-                                                await Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                    builder: (context) =>
-                                                        CategoriesFillableTemplatePage(
-                                                      templateId: protocol['protocolModel']['id'],
-                                                      categoryCount:
-                                                          categoryCount,
-                                                      publishedProtocol:
-                                                          protocol,
-                                                      isEvaluationMode: true,
-                                                          groupId: groupId,
-                                                    ),
+                                                return Container(
+                                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.grey[200],
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      const Icon(Icons.group, size: 16, color: Colors.blueGrey),
+                                                      const SizedBox(width: 4),
+                                                      Text(
+                                                        groupName,
+                                                        style: const TextStyle(
+                                                          fontSize: 13,
+                                                          fontWeight: FontWeight.w500,
+                                                          color: Colors.black87,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
                                                 );
-                                              },
+                                              }).toList(),
                                             ),
-                                          onTap: () async {
-                                            final categoryCount = (protocol['protocolModel']['Schema'] as List).length;
+                                        ],
+                                      ),
+                                      trailing: IconButton(
+                                        icon: const Icon(
+                                            Icons
+                                                .fact_check_rounded,
+                                            color: Color(0xFF202020)),
+                                        onPressed: () async {
+                                          final categoryCount = (protocol['protocolModel']['Schema'] as List).length;
 
-                                            final dynamic rawGroupId = protocol['groupID'];
-                                            final String groupId = rawGroupId.first.toString();
+                                          final dynamic rawGroupId = protocol['groupID'];
+                                          final String groupId = rawGroupId.first.toString();
 
-                                            await Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    CategoriesFillableTemplatePage(
-                                                      templateId: protocol['protocolModel']['id'],
-                                                      categoryCount:
-                                                      categoryCount,
-                                                      publishedProtocol:
-                                                      protocol,
-                                                      isEvaluationMode: true,
-                                                      groupId: groupId,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ],
+                                          await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  CategoriesFillableTemplatePage(
+                                                    templateId: protocol['protocolModel']['id'],
+                                                    categoryCount:
+                                                    categoryCount,
+                                                    publishedProtocol:
+                                                    protocol,
+                                                    isEvaluationMode: true,
+                                                    groupId: groupId,
+                                                  ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      onTap: () async {
+                                        final categoryCount = (protocol['protocolModel']['Schema'] as List).length;
+
+                                        final dynamic rawGroupId = protocol['groupID'];
+                                        final String groupId = rawGroupId.first.toString();
+
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                CategoriesFillableTemplatePage(
+                                                  templateId: protocol['protocolModel']['id'],
+                                                  categoryCount:
+                                                  categoryCount,
+                                                  publishedProtocol:
+                                                  protocol,
+                                                  isEvaluationMode: true,
+                                                  groupId: groupId,
+                                                ),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   );
                                 },
                               ),
                             ),
+                  if (fetcher.hasMore)
                   const SizedBox(height: 16.0),
+                  if (fetcher.hasMore)
                   Center(
                     child: ElevatedButton(
                       onPressed: isLoading ? null : fetchProtocols,

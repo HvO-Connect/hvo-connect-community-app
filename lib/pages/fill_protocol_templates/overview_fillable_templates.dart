@@ -200,6 +200,7 @@ class _OverviewFillTemplatePageState extends State<OverviewFillableTemplatePage>
                         final templateModel = Map<String, dynamic>.from(template['templateModel']);
 
                         return Card(
+                          elevation: 4,
                           child: ListTile(
                             title: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

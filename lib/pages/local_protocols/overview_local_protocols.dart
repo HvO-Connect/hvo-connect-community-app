@@ -9,11 +9,10 @@ import 'package:app/components/notification_bar.dart';
 import 'package:app/pages/fill_protocol_templates/categories_fillable_template.dart';
 import 'package:app/components/date_formatter.dart';
 import 'package:app/components/saver/protocol_template_fill_related/backend_protocol_saver.dart';
-import 'package:hive_ce/hive.dart';
-
-import '../../components/base_confirmation_dialog.dart';
-import '../../components/category_handler/category.dart';
-import '../../components/saver/protocol_template_creation_related/local_template_saver.dart';
+import 'package:app/components/base_confirmation_dialog.dart';
+import 'package:app/components/category_handler/category.dart';
+import 'package:app/components/saver/protocol_template_creation_related/local_template_saver.dart';
+import 'package:app/components/user_group_loader.dart';
 
 class OverviewLocalTemplatePage extends StatefulWidget {
   const OverviewLocalTemplatePage({super.key});
@@ -26,13 +25,19 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
   final databaseService = DatabaseService();
   final BackendProtocolSaver protocolSaver = BackendProtocolSaver();
   final LocalTemplateSaver localSaver = LocalTemplateSaver();
+  final UserGroupLoader groupLoader = UserGroupLoader();
   bool isLoading = false;
   List<Map<String, dynamic>> localProtocols = [];
+  List<Map<String, dynamic>> groupList = [];
 
   @override
   void initState() {
     super.initState();
     loadLocalProtocols();
+  }
+
+  Future<void> loadGroups() async {
+    groupList = await groupLoader.loadGroupsLocal();
   }
 
   Future<void> loadLocalProtocols() async {
@@ -41,6 +46,7 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
     });
 
     try {
+      await loadGroups();
       final coll = await DatabaseService().collection;
       final box = await coll.openSmartMapBox('unsafed_protocols');
       final keys = await box.getAllKeys();
@@ -112,16 +118,62 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
                   itemCount: localProtocols.length,
                   itemBuilder: (context, index) {
                     final protocol = localProtocols[index];
-                    final Color statusColor = const Color(0xA6BDBDBD);
 
                     return Card(
-                      color: statusColor,
+                      elevation: 4,
                       child: ListTile(
-                        subtitle: Text(
-                          '${DateFormatter().parseAndFormatDate(protocol['date'])} \n'
-                              '[${AppLocalizations.of(context)!.version}: '
-                              '${protocol['version']}]',
-                          style: Theme.of(context).textTheme.bodyLarge,
+                        title: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.calendar_today, size: 18, color: Colors.grey),
+                                const SizedBox(width: 6),
+                                Text(
+                                  DateFormatter().parseAndFormatDate(protocol['date']),
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            if ((protocol['groupIds'] as List?)?.isNotEmpty == true)
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: -8,
+                                children: (protocol['groupIds'] as List<dynamic>? ?? [])
+                                    .whereType<String>()
+                                    .map((groupId) {
+                                  final match = groupList.firstWhere(
+                                        (g) => g['id'] == groupId,
+                                    orElse: () => {},
+                                  );
+                                  final groupName = match['name'] ?? '–';
+
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[200],
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.group, size: 16, color: Colors.blueGrey),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          groupName,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                          ],
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -137,7 +189,7 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
                                       categoryCount: (protocol['Schema'] as List).length,
                                       isLocalProtocol: true,
                                       localTemplateId: protocol['localId'],
-                                      groupId: (protocol['groupIds'] as List).first, // sure that this is always only the first?
+                                      groupId: (protocol['groupIds'] as List).first,
                                     ),
                                   ),
                                 );
@@ -157,14 +209,11 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
                                     onCancel: () => Navigator.of(context).pop(false),
                                   ),
                                 );
-
                                 if (confirm == true) {
                                   localSaver.deleteTemplateLocally(protocol['localId'], 'unsafed_protocols');
                                   setState(() {
                                     localProtocols.removeWhere((p) => p['localId'] == protocol['localId']);
                                   });
-                                } else {
-                                  return;
                                 }
                               },
                             ),
@@ -185,7 +234,7 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
                                 if (confirm == true) {
                                   final templateId = protocol['id'];
                                   final coll = await DatabaseService().collection;
-                                  final CollectionBox<Map> templateBox = await coll.openSmartMapBox('fillable_protocol_templates');
+                                  final templateBox = await coll.openSmartMapBox('fillable_protocol_templates');
                                   final template = await templateBox.get(templateId);
                                   final templateSchema = template?['templateModel']?['Schema'] as List<dynamic>;
 
@@ -195,9 +244,7 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
                                     for (final element in elements) {
                                       final id = element['ID'];
                                       final isMandatory = element['Mandatory'] ?? false;
-                                      if (id != null) {
-                                        mandatoryMap[id] = isMandatory;
-                                      }
+                                      if (id != null) mandatoryMap[id] = isMandatory;
                                     }
                                   }
 
@@ -205,15 +252,35 @@ class _OverviewLocalTemplatePageState extends State<OverviewLocalTemplatePage> {
                                   final categories = schema
                                       .map((categoryJson) => Category.fromJson(Map<String, dynamic>.from(categoryJson), mandatoryMap))
                                       .toList();
+
                                   await TransferOfflineProtocols().performTransfer(protocol['localId']);
-                                  await protocolSaver.performProtocolSend(context, protocol['id'], null, categories, localTemplateId: protocol['localId'], groupId: protocol['groupIds'][0]);
-                                } else {
-                                  return;
+                                  await protocolSaver.performProtocolSend(
+                                    context,
+                                    protocol['id'],
+                                    null,
+                                    categories,
+                                    localTemplateId: protocol['localId'],
+                                    groupId: protocol['groupIds'][0],
+                                  );
                                 }
                               },
                             ),
                           ],
                         ),
+                        onTap: () async {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CategoriesFillableTemplatePage(
+                                templateId: protocol['id'],
+                                categoryCount: (protocol['Schema'] as List).length,
+                                isLocalProtocol: true,
+                                localTemplateId: protocol['localId'],
+                                groupId: (protocol['groupIds'] as List).first,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     );
                   },

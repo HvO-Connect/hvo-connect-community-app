@@ -151,7 +151,7 @@ class _StatisticPageState extends State<StatisticPage> {
         if (isStart) {
           startDate = pickedDate;
         } else {
-          endDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day, 23, 59, 999, 999 );
+          endDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day, 23, 59, 59, 999 );
         }
       });
       await tryFetchStatistics(false);
