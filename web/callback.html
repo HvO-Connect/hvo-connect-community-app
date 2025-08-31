@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>OIDC Callback</title>
+    <script>
+        (function () {
+          const AUTH_DESTINATION_KEY = "openidconnect_auth_destination_url";
+          const AUTH_RESPONSE_KEY    = "openidconnect_auth_response_info";
+
+          if (window.opener && window.opener !== window) {
+            try { window.opener.postMessage(window.location.href, "*"); } catch (_) {}
+            window.close();
+            return;
+          }
+
+          const dest = sessionStorage.getItem(AUTH_DESTINATION_KEY) || "/";
+          sessionStorage.removeItem(AUTH_DESTINATION_KEY);
+          sessionStorage.setItem(AUTH_RESPONSE_KEY, window.location.href);
+          window.location.replace(dest);
+        })();
+    </script>
+</head>
+<body></body>
+</html>

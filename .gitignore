@@ -1,0 +1,54 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.melodic-id
+.metadata
+
+# Builds & Artifacts
+build/
+**/build/
+**/DerivedData/
+
+# Coverage & Logs
+coverage/
+*.log
+
+# OS/Editor
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Pub
+#pubspec.lock
+
+# Doku-Output
+doc/api/
+
+# Env/Secrets
+.env
+.env*
+.envrc
+*.keystore
+**/key.properties
+android/local.properties
+
+# iOS/macOS
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Pods/
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Flutter/ephemeral/
+
+# Android
+android/.gradle/
+android/.idea/
+android/app/generated/
+android/local.properties
+android/**/flutter_export_environment.sh
+
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
