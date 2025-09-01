@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:app/components/notification_bar.dart';
 import 'package:app/src/auth/web_support/oidc_web_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/nav_bar.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -170,9 +169,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             padding: const EdgeInsets.all(2.0),
                             child: ElevatedButton.icon(
                               onPressed: () async {
-                                if (kIsWeb){
-                                  await OIDCWebAuth().logout(context);
-                                }
+                                await OIDCWebAuth().logout(context);
                               },
                               icon: const Icon(Icons.logout),
                               label: Text(AppLocalizations.of(context)!.logoutTitle),

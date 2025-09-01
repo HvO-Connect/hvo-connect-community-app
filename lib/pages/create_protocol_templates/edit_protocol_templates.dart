@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:app/components/dialog_helper.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:app/components/local_db_deleter.dart';
 import 'package:app/components/notification_bar.dart';
 import 'package:app/components/role_widget.dart';
@@ -306,7 +305,7 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
         requiredPermission: [Permission.writeTemplates],
         blockContent: false,
         child: Scaffold(
-          resizeToAvoidBottomInset: !kIsWeb,
+          resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Text(
             AppLocalizations.of(context)!.createProtocolTemplatePageTitle,

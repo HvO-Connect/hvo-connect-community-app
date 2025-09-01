@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:app/src/secure_store.dart';
-import 'package:path_provider/path_provider.dart';
 
 extension BoxCollectionX on BoxCollection {
   Future<CollectionBox<Map>> openSmartMapBox(String name) {
@@ -60,18 +59,10 @@ class DatabaseService {
         key = base64Decode(encodedKey);
       }
 
-      String? path;
-      if (kIsWeb) {
-        path = null;
-      } else {
-        final appDir = await getApplicationDocumentsDirectory();
-        path = '${appDir.path}/hvo_data';
-      }
-
       _collection = await BoxCollection.open(
         'hvo_data',
         {'protocol_templates', 'fillable_protocol_templates', 'protocols', 'user_in_own_groups', 'regexes', 'unsafed_protocols'},
-        path: path,
+        path: null,
         key: HiveAesCipher(key),
       );
       _isInitialized = true;

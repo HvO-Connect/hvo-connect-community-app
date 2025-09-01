@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 class BaseDialog extends StatefulWidget {
   final String title;
@@ -46,7 +45,7 @@ class _BaseDialogState extends State<BaseDialog> {
       child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 800, maxHeight: MediaQuery.of(context).size.height * 0.8,),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, kIsWeb ? 16 + bottomInset : 16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -106,11 +105,9 @@ class _BaseDialogState extends State<BaseDialog> {
     ),
     );
 
-    return kIsWeb
-        ? MediaQuery(
+    return MediaQuery(
         data: MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.zero),
         child: dialogContent,
-        )
-        : dialogContent;
+        );
   }
 }

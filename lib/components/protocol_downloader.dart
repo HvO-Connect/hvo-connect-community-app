@@ -45,20 +45,12 @@ class ProtocolDownloader {
         Uint8List fileBytes = response.bodyBytes;
         String fileName = '${AppLocalizations.of(context)!.downloadProtocolName}_$protocolId.pdf';
 
-        if (kIsWeb) {
-          final blob = html.Blob([fileBytes]);
-          final url = html.Url.createObjectUrlFromBlob(blob);
-          final anchor = html.AnchorElement(href: url)
-            ..setAttribute('download', fileName)
-            ..click();
-          html.Url.revokeObjectUrl(url);
-        } else {
-          if (io.Platform.isAndroid || io.Platform.isIOS) {
-            await saveFileTemporary(fileBytes, fileName);
-          } else {
-            throw Exception('Plattform nicht unterstützt');
-          }
-        }
+        final blob = html.Blob([fileBytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
       } else {
         throw Exception('Fehler beim Herunterladen: ${response.statusCode}');
       }

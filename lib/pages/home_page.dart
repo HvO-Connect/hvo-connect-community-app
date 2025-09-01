@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:app/components/dynamic_fetcher.dart';
 import 'package:app/components/saver/protocol_template_fill_related/backend_protocol_saver.dart';
 import 'package:app/pages/fill_protocol_templates/overview_fillable_templates.dart';
@@ -153,7 +152,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: !kIsWeb,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: isSearchActive
             ? TextField(

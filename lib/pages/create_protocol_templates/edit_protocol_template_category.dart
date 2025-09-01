@@ -11,7 +11,6 @@ import 'package:app/components/saver/protocol_template_creation_related/utility_
 import 'package:app/components/base_confirmation_dialog.dart';
 import 'package:app/components/field_handler/field_type_handler.dart';
 import 'package:app/components/field_handler/field_type_icon_handler.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:app/components/dialog_helper.dart';
 
 class EditProtocolTemplateCategoryPage extends StatefulWidget {
@@ -176,7 +175,7 @@ class _EditProtocolTemplateCategoryPageState
       requiredPermission: [Permission.writeTemplates],
       blockContent: false,
       child: Scaffold(
-        resizeToAvoidBottomInset: !kIsWeb,
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Text(
             (nameController.text).isEmpty

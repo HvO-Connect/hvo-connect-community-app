@@ -186,10 +186,7 @@ class _BackendServicePage extends State<BackendServicePage> {
                   ),
                   child: _isLoggingIn
                       ? Text(AppLocalizations.of(context)!.loginWaitTitle)
-                      : Text(
-                    kIsWeb
-                        ? AppLocalizations.of(context)!.loginButton
-                        : AppLocalizations.of(context)!.backendServiceButton,
+                      : Text(AppLocalizations.of(context)!.loginButton
                   ),
                 ),
               ],
