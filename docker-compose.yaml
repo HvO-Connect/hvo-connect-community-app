@@ -1,0 +1,18 @@
+services:
+  app:
+    container_name: hvo-connect-community
+    image: hvo-connect-community
+    build:
+      context: .
+      dockerfile: Web.Dockerfile
+    environment:
+    #todo: configure this before starting:
+      - API_URL=http://localhost:3000
+      - AUTH_CLIENT_ID=web
+      - AUTH_CLIENT_SECRET=notneeded
+      - AUTH_ISSUER=https://authentification.your-server.de/realms/local-dev/
+      - AUTH_LOGOUT_URL=https://authentification.your-server.de/realms/local-dev/protocol/openid-connect/logout
+      - AUTH_URL=https://authentification.your-server.de/realms/local-dev/protocol/openid-connect/token
+      - CERTS_URL=https://authentification.your-server.de/realms/local-dev/protocol/openid-connect/certs
+    ports:
+      - "80:80"

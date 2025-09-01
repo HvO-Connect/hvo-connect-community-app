@@ -1,0 +1,899 @@
+{
+  "title": "HvO-Connect-Community",
+  "navBarItemHome": "Протоколи",
+  "navBarItemSettings": "Налаштування",
+  "navBarItemCreate": "Створити протокол",
+  "loginTitle": "Увійти",
+  "loginButton": "Увійти",
+  "loginUsername": "Ім'я користувача",
+  "loginPassword": "Пароль",
+  "loginFailed": "Помилка входу",
+  "backendServiceTitle": "HvO-Connect Backend Service",
+  "backendServiceUrl": "URL",
+  "backendServiceButton": "Зберегти",
+  "backendServiceError": "Помилка сервера",
+  "backendServiceUrlEmpty": "URL не може бути порожнім.",
+  "backendServiceUrlInvalid": "Недійсний URL.",
+  "backendServiceUrlNotReachable": "URL недоступний.",
+  "logoutError": "Помилка виходу",
+  "errorRefreshToken": "Помилка оновлення токена аутентифікації",
+  "logoutTitle": "Вийти",
+  "profileTitle": "Перегляд профілю",
+  "errorFetchingUserInfo": "Помилка завантаження інформації про користувача, увійдіть?",
+  "notEnoughPermissions": "Помилка при завантаженні сторінки, у вас немає дозволу.",
+  "verifiedHint": "Підтверджено",
+  "profileGroupAndRoleTitle": "Група",
+  "profileEmailTitle": "Електронна пошта",
+  "profileNameTitle": "Ім'я",
+  "profileHeaderTitle": "Користувач",
+  "profileAdditionalFunctions": "Розширені функції",
+  "profileCreateProtocolTemplateButton": "Шаблони протоколів",
+  "protocolTemplatePageTitle": "Шаблони протоколів",
+  "createProtocolTemplatePageTitle": "Створити шаблон протоколу",
+  "protocolTemplates": "Існуючі шаблони",
+  "protocolTemplateNameAndDescription": "Назви",
+  "protocolTemplateNameLabel": "Назва протоколу",
+  "protocolTemplateDescriptionLabel": "Опис протоколу",
+  "protocolTemplateCategories": "Створені категорії",
+  "addCategoryButton": "Додати категорію",
+  "addProtocolTemplateButton": "Додати шаблон",
+  "discardButton": "Скасувати",
+  "saveButton": "Зберегти",
+  "discardConfirmationTitle": "Ви впевнені, що хочете все скасувати?",
+  "discardConfirmationContent": "Це не можна скасувати!",
+  "cancel": "Скасувати",
+  "saveConfirmationTitle": "Зберегти остаточно?",
+  "saveConfirmationContent": "Можна буде змінити пізніше.",
+  "confirm": "Так",
+  "protocolTemplateSavedSuccessfully": "Шаблон протоколу збережено.",
+  "protocolTemplateSaveError": "Не вдалося зберегти шаблон протоколу. Всі налаштування для полів зроблені?",
+  "protocolTemplateDiscarded": "Шаблон протоколу було відхилено.",
+  "protocolTemplateCategoriesCategoryName": "Назва категорії",
+  "protocolTemplateCategoriesCreateCategory": "Створити категорію",
+  "protocolTemplateCategoriesAddFieldButton": "Додати поле",
+  "protocolTemplateFieldWidgetName": "Назва",
+  "protocolTemplateFieldWidgetMandatory": "Обов'язкове поле",
+  "protocolTemplateFieldWidgetDeactivateMandatory": "Обов'язкове поле можна вимкнути",
+  "notAbleToDeactivateMandatory": "Спочатку потрібно активувати обов'язкове поле.",
+  "databaseInitError": "Помилка. Можливі обмеження при локальному збереженні.",
+  "deleteTemplateConfirmationTitle": "Видалити назавжди?",
+  "deleteTemplateConfirmationContent": "УВАГА, після цієї дії доступ до цього шаблону буде втрачено. Якщо ви не маєте права видаляти всі групи, будуть видалені лише ті групи, для яких ви маєте достатні права на видалення.",
+  "unnamedTemplateTag": "#",
+  "noTemplatesMessage": "Поки немає шаблонів.",
+  "templateDeletedSuccessfully": "Шаблон видалено.",
+  "deleteTemplateError": "Помилка під час видалення шаблону.",
+  "templatesFetchError": "Помилка завантаження шаблонів.",
+  "templateCategoryLoadError": "Помилка завантаження категорій, можливо їх немає?",
+  "templateFieldLoadError": "Помилка завантаження полів, можливо їх немає?",
+  "deleteCategoryTitle": "Видалити категорію?",
+  "deleteCategoryContent": "Категорію буде видалено, але її можна створити знову в будь-який час.",
+  "deleteFieldTitle": "Видалити поле?",
+  "deleteFieldContent": "Поле буде видалено, але його можна створити знову в будь-який час.",
+  "categoryDeletedSuccessfully": "Категорію було видалено.",
+  "templateNewName": "Новий шаблон",
+  "templateNewDescription": "Опис...",
+  "localAuthErrorHardware": "На цьому пристрої немає доступних або активованих функцій безпеки.",
+  "localAuthErrorEnrolled": "Не зареєстровані біометричні дані",
+  "localAuthErrorOS": "Операційна система не підтримує біометричні дані",
+  "localAuthError": "Помилка біометричної автентифікації",
+  "goToBackendService": "Перейти до бекенд-сервісу",
+  "systemOfflineMessage": "Інтернет-з'єднання втрачено, можуть виникнути проблеми.",
+  "titleSaveToBackendAndLocalDbFailed": "З'єднання втрачено...",
+  "contentSaveToBackendAndLocalDbFailed": "Ми повернемо вас на сторінку профілю.",
+  "confirmTextSaveToBackendAndLocalDbFailed": "Зрозуміло",
+  "cancleTextSaveToBackendAndLocalDbFailed": "Я хочу залишитися тут",
+  "language": "Мова",
+  "appTheme": "Режим відображення",
+  "themeLight": "Світла",
+  "themeSystemDefault": "Стандартна для пристрою",
+  "themeDark": "Темна",
+  "protocolTemplateEditFieldInCategoryHeader": "Редагувати поле",
+  "protocolTemplateChooseFieldType": "Вибрати тип поля",
+  "search": "Пошук",
+  "protocolTemplateFieldsBasic": "Стандарт:",
+  "protocolTemplateFieldsAdvanced": "Налаштування поля:",
+  "protocolTemplateFieldsOption": "Опція",
+  "protocolTemplateFieldsAddOptions": "Додати опцію",
+  "protocolTemplateFieldsOptions": "Опції",
+  "protocolTemplateFieldsAddress": "Адреса",
+  "protocolTemplateFieldsStreet": "Вулиця",
+  "protocolTemplateFieldsNumber": "Номер будинку",
+  "protocolTemplateFieldsCity": "Місто",
+  "protocolTemplateFieldsZipCode": "Поштовий індекс",
+  "protocolTemplateFieldsCountry": "Країна",
+  "protocolTemplateFieldsProcessNumber": "Номер процесу",
+  "protocolTemplateFieldRegexLable": "Обмеження поля",
+  "regexCustomLabel": "Власне обмеження",
+  "regexOnlyLetters": "Тільки літери",
+  "regexOnlyNumbers": "Тільки цифри",
+  "regexLettersAndNumbers": "Тільки літери та цифри",
+  "protocolTemplateFieldsFirstname": "Ім'я",
+  "protocolTemplateFieldsLastname": "Прізвище",
+  "protocolTemplateFieldsBirthday": "Дата народження",
+  "protocolTemplateFieldsPersonalData": "Персональні дані",
+  "protocolTemplateFieldOwnText": "Дозволити власну опцію",
+  "protocolTemplateSingleUserSelectInfoMessage": "Це поле дозволяє вибрати одного співробітника з тієї ж групи.",
+  "protocolTemplateMultipleUserSelectInfoMessage": "Це поле дозволяє вибрати кількох співробітників з тієї ж групи.",
+  "textFieldLabel": "Текст",
+  "singleSelectFieldLabel": "Один вибір",
+  "multiSelectFieldLabel": "Множинний вибір",
+  "addressFieldLabel": "Адресне поле",
+  "processNumberFieldLabel": "Номер процесу (унікальний)",
+  "personalDataFieldLabel": "Персональні дані",
+  "singleUserSelectFieldLabel": "Вибір одного користувача",
+  "multipleUserSelectFieldLabel": "Вибір кількох користувачів",
+  "timeFieldLabel": "Час",
+  "dateFieldLabel": "Дата",
+  "timestampFieldLabel": "Мітка часу (поточна)",
+  "signatureFieldLabel": "Підпис",
+  "measurementsFieldLabel": "Медичні дані",
+  "checkboxFieldLabel": "Прапорець",
+  "yesNoFieldLabel": "Так/Ні",
+  "protocolTemplateFieldTextInfo": "Це поле використовується для введення довільного тексту.",
+  "protocolTemplateFieldSingleSelectInfo": "Це поле дозволяє вибрати одну опцію.",
+  "protocolTemplateFieldMultipleSelectInfo": "Це поле дозволяє вибрати кілька опцій.",
+  "protocolTemplateFieldAdressInfo": "Це поле використовується для введення адресних даних.",
+  "protocolTemplateFieldProcessNumberInfo": "Це поле використовується для введення номерів процесу/операції, які зазвичай є унікальними.",
+  "protocolTemplateFieldTimeInfo": "Це поле використовується для введення часу. Можна вибрати один час.",
+  "protocolTemplateFieldDateInfo": "Це поле використовується для введення дати. Можна вибрати одну дату.",
+  "protocolTemplateFieldTimestampInfo": "Це поле використовується для введення поточного часу одним натисканням.",
+  "protocolTemplateFieldSignatureInfo": "Це поле використовується для введення підпису.",
+  "protocolTemplateFieldMeasurementsInfo": "Це поле використовується для введення різних медичних даних. Можна вибрати кілька значень.",
+  "protocolTemplateFieldYesNoInfo": "Це поле дозволяє вибрати відповідь ТАК або НІ. Назва поля може бути запитанням.",
+  "protocolTemplateFieldCheckboxInfo": "Це поле використовується для збору інформації або прийняття умов за допомогою прапорця []. Будь ласка, напишіть питання або інформацію у полі назви.",
+  "protocolTemplateFieldMeasurementFieldsLabel": "Вибрати параметри вимірювання",
+  "measurementFieldHeartRate": "Частота серцевих скорочень",
+  "measurementFieldPulse": "Пульс",
+  "measurementFieldSpo2": "Насичення киснем (SPO2)",
+  "measurementFieldTemperature": "Температура",
+  "measurementFieldNIBP": "Неінвазивний артеріальний тиск (NIBP)",
+  "measurementFieldIBP": "Інвазивний артеріальний тиск (IBP)",
+  "measurementFieldSPCO": "Чадний газ (SPCO)",
+  "measurementFieldETCO2": "Ендтидальний CO2 (etCO2)",
+  "measurementFieldBZ": "Рівень цукру в крові (BZ)",
+  "measurementFieldAF": "Частота дихання (AF)",
+  "fillTemplateOverviewTitle": "Усі шаблони",
+  "fillTemplateOverviewHeader": "Вибрати шаблон",
+  "protocolTemplateIndividualNameField": "Індивідуальний термін",
+  "protocolTemplateFieldExtraInfo": "УВАГА! Індивідуальні терміни повинні бути налаштовані! Якщо цього не зробити, буде вибране стандартне значення.",
+  "mandatoryFieldsLabel": "Залишилось обов'язкових полів",
+  "protocolSuccessfullySaved": "Протокол відправлено.",
+  "protocolSaveFailed": "Не вдалося відправити протокол. Всі поля порожні?",
+  "protocolSaveFailedDueToNotFilledMandatoryFields": "Не всі обов'язкові поля заповнені. Протокол збережено тимчасово!",
+  "saveProtocol": "Зберегти",
+  "protocolLoadError": "Помилка завантаження протоколів, офлайн?",
+  "noProtocolsAvailable": "Протоколи відсутні.",
+  "protocolListHeader": "Протоколи",
+  "loadMore": "Завантажити більше",
+  "noCategoriesMessage": "У цьому протоколі немає категорій.",
+  "categoriesTitle": "Категорії",
+  "categoriesOverviewHeader": "Статус категорій",
+  "fillableFieldsHeader": "Поля",
+  "noFieldsMessage": "У цій категорії немає полів... дивно, правда?",
+  "mandatoryFieldIconTooltip": "Обов'язкове поле",
+  "activateMandatory": "Активувати обов'язкове поле.",
+  "deactivateMandatory": "Деактивувати обов'язкове поле.",
+  "yesOption": "Так",
+  "noOption": "Ні",
+  "protocolFillableFieldTimestampPlaceholder": "Часова позначка ще не вибрана",
+  "protocolFillableFieldTimestampSetButton": "Записати час",
+  "protocolFillableFieldTimeNoSelection": "Час ще не вибрано",
+  "protocolFillableFieldTimeSetButton": "Встановити час",
+  "protocolFillableFieldSingleSelectPlaceholder": "Зробити вибір",
+  "protocolFillableFieldSingleSelectCustom": "Інше",
+  "protocolFillableFieldSingleSelectCustomInput": "Власний варіант",
+  "protocolFillableFieldMultiSelectAddCustom": "Додати власний варіант",
+  "protocolFillableFieldSingleSelectClearSelection": "Очистити вибір",
+  "protocolFillableFieldInput": "Ввести тут",
+  "protocolFillableFieldDatePlaceholder": "Дата ще не вибрана",
+  "protocolFillableFieldDateSetButton": "Встановити дату",
+  "protocolFillableFieldBirthdatePlaceholder": "ще не вибрано",
+  "protocolFillableFieldSetButton": "Встановити зараз",
+  "protocolFillableFieldCountryPlaceholder": "ще не вибрано",
+  "protocolRegexNotMatchedError": "Неправильний формат або неможливе значення!",
+  "protocolFillableFieldSingleUserDialogTitle": "Вибір користувача",
+  "protocolFillableFieldNoUsersAvailableOrError": "Сталася помилка, або в цій групі немає користувачів.",
+  "protocolFillableEmployeeSetButton": "Вибрати співробітника",
+  "protocolFillableFieldPlaceholder": "Ще не вибрано жодного співробітника",
+  "protocolFillableFieldClearSelection": "Очистити вибір",
+  "status": "Статус",
+  "version": "Версія",
+  "mandatory": "Обов'язкове поле",
+  "ableToDeactivateMandatory": "Можна деактивувати обов'язкове поле",
+  "previousCategory": "Назад",
+  "nextCategory": "Далі",
+  "protocolNotAllMandatoryFilledTitle": "Зберегти як чернетку?",
+  "protocolNotAllMandatoryFilledContent": "Протокол буде збережено як чернетку і може бути змінено пізніше.",
+  "isDraft": "Чернетка",
+  "metadataLoadingInWebError": "Не вдалося отримати метадані. Будь ласка, зверніться до адміністратора або постачальника!",
+  "defineProtocolNameTitle": "Назва протоколу",
+  "defineProtocolNameInfo": "За допомогою цих полів можна визначити доповнення до назви протоколу, яке буде відображатися у заповненій формі. Можна вибрати лише обов'язкові поля, максимум 3! Якщо нічого не вибрано, використовується лише назва протоколу. Порядок можна змінювати! Наприклад, можна вибрати номер процесу (введене значення буде показано пізніше), який буде додано до назви протоколу.",
+  "defineProtocolNameButton": "Встановити назву протоколу",
+  "profileEvaluateProtocolTemplateButton": "Оцінити протоколи",
+  "approveProtocol": "Схвалити",
+  "declineProtocol": "Відхилити",
+  "enterComment": "Додати коментар",
+  "commentInfo": "Додайте коментар, щоб надати користувачеві інструкції щодо можливих помилок тощо. Особливо актуально для відхилених протоколів.",
+  "approved": "Схвалено",
+  "notApproved": "Відхилено",
+  "mandatoryFieldDeactivatedTooltip": "Обов'язкове поле було деактивовано.",
+  "noValuePlaceholder": " ",
+  "sentToEvaluate": "Надіслано",
+  "fieldCount": "Кількість полів",
+  "profileBackendUrl": "Підключений сервер",
+  "backToOverview": "Огляд",
+  "protocolDeletionTitleQuestion": "Видалити протокол?",
+  "protocolDeletionContentQuestion": "Цю дію не можна скасувати. Протокол також не можна буде оцінити.",
+  "saveAsDraft": "Зберегти як чернетку",
+  "protocolSavedOffline": "Без інтернету, протокол зберігається локально.",
+  "offlineNoticeTitle": "Увага, немає підключення до Інтернету!",
+  "@offlineNoticeTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineNoticeMessage": "Протоколи зараз збережено локально, ви можете продовжити роботу як зазвичай. Ви можете знайти свої локальні протоколи в розділі Головна -> Заповнити протоколи -> Локальні протоколи",
+  "@offlineNoticeMessage": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "okOption": "Ок",
+  "@okOption": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "localProtocolsPage": "Локальні протоколи",
+  "@localProtocolsPage": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineProtocolSyncTitleQuestion": "Синхронізувати протокол із сервером?",
+  "@offlineProtocolSyncTitleQuestion": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineProtocolSyncContentQuestion": "Якщо не всі обов'язкові поля заповнені, протокол буде відправлено як чернетку.",
+  "@offlineProtocolSyncContentQuestion": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "downloadProtocol": "Завантажити протокол",
+  "@downloadProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "downloadProtocolName": "Протокол",
+  "@downloadProtocolName": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "settingsButton": "Настройки",
+  "@settingsButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "backToCategoryOverview": "Повернутися до огляду категорії",
+  "@backToCategoryOverview": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateApprovalProcessLabel": "Вимкнути/ввімкнути оцінку",
+  "@protocolTemplateApprovalProcessLabel": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "templateSettingsLanguageInfo": "Налаштування мови тут відноситься виключно до мови, вказаної в кінці PDF-файлу. Назви полів та записи НЕ перекладаються.",
+  "@templateSettingsLanguageInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "templateSettingsApprovalProcessInfo": "Параметр затвердження стосується того, чи повинен протокол проходити процес затвердження (прийняття/відхилення провідної позиції), чи він вважається затвердженим безпосередньо.",
+  "@templateSettingsApprovalProcessInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "watchComment": "Коментар",
+  "@watchComment": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "profileConfigureGroupsAndRolesButton": "Налаштуйте дозволи",
+  "@profileConfigureGroupsAndRolesButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorPushingNewGroup": "Не вдалося створити групу",
+  "@errorPushingNewGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewGroupPlaceholder": "Позначення групи",
+  "@configureGroupsAndRolesPostNewGroupPlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewGroupButton": "Створити групу",
+  "@configureGroupsAndRolesPostNewGroupButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesGroupHeader": "Групи",
+  "@configureGroupsAndRolesGroupHeader": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesUserHeader": "Користувачі",
+  "@configureGroupsAndRolesUserHeader": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesErrorLoadingGroup": "Групу не вдалося завантажити.",
+  "@configureGroupsAndRolesErrorLoadingGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesErrorNoGroups": "Немає вільних груп.",
+  "@configureGroupsAndRolesErrorNoGroups": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAddMember": "Редагувати користувача",
+  "@configureGroupsAndRolesAddMember": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesRemoveMember": "Видалити користувача",
+  "@configureGroupsAndRolesRemoveMember": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAddRole": "Додати дозвіл",
+  "@configureGroupsAndRolesAddRole": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesEditRoles": "Дозволи на редагування",
+  "@configureGroupsAndRolesEditRoles": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesUserHeaderSpecific": "Конкретні дії користувача",
+  "@configureGroupsAndRolesUserHeaderSpecific": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesGroupHeaderSpecific": "Дозволити певні дії",
+  "@configureGroupsAndRolesGroupHeaderSpecific": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorPushingNewPermissionToGroup": "Дозвіл не можна було змінити.",
+  "@errorPushingNewPermissionToGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesFirstColumn": "Дозвольте",
+  "@configureGroupsAndRolesFirstColumn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesSecondColumn": "Опис",
+  "@configureGroupsAndRolesSecondColumn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesThirdColumn": "Дія",
+  "@configureGroupsAndRolesThirdColumn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesRemove": "Видалити",
+  "@configureGroupsAndRolesRemove": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAdd": "Додати",
+  "@configureGroupsAndRolesAdd": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "permissionReadProtocolsDescription": "Дозволяє перегляд протоколів",
+  "permissionWriteProtocolsDescription": "Дозволяє редагувати та створювати нові протоколи",
+  "permissionFullAccessProtocolsDescription": "Надає повний доступ до протоколів (читання та запис)",
+  "permissionReadGroupProtocolsDescription": "Дозволяє перегляд протоколів членів групи",
+  "permissionWriteGroupProtocolsDescription": "Дозволяє редагувати протоколи членів групи",
+  "permissionFullAccessGroupProtocolsDescription": "Надає повний доступ до групових протоколів (читання та запис)",
+  "permissionManageProtocolsDescription": "Дозволяє керування протоколами та системою затвердження",
+  "permissionWriteTemplatesDescription": "Дозволяє редагувати та створювати шаблони протоколів",
+  "permissionReadTemplatesDescription": "Дозволяє перегляд шаблонів протоколів",
+  "permissionFullAccessTemplatesDescription": "Надає повний доступ до шаблонів (читання та запис)",
+  "permissionManageTemplatesDescription": "Дозволяє видалення шаблонів",
+  "permissionCreateRoleDescription": "Дозволяє створювати ролі та призначати дозволи (тільки ті, які має користувач)",
+  "permissionManageGroupDescription": "Дозволяє виконувати загальні налаштування групи, наприклад змінювати назву",
+  "permissionCreateGroupDescription": "Дозволяє створювати нові групи",
+
+  "errorFetchingPermissionsForGroup": "Дозволів не знайдено, їх може не бути.",
+  "@errorFetchingPermissionsForGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorFetchingUserSearch": "Користувачів не знайдено, інтернет підключено?",
+  "@errorFetchingUserSearch": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesEditUser": "Редагувати користувача",
+  "@configureGroupsAndRolesEditUser": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectAll": "Вибрати все",
+  "@selectAll": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "deselectAll": "Зніміть усі позначки",
+  "@deselectAll": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "memberInfoForGroupEditor": "Щоб додати користувача до цієї групи, спочатку потрібно вибрати його за допомогою поля пошуку. Після цього можна вибрати ролі, доступні для цієї групи. УВАГА: Цей користувач матиме саме ті повноваження, які призначені цій ролі.",
+  "@memberInfoForGroupEditor": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "permissionInfoForGroupEditor": "Тут можна створити ролі, які згодом будуть доступні групі. До кожної ролі можна додати повноваження. УВАГА: Користувачі в групі не отримують автоматично всі ролі, які додаються до групи.",
+  "@permissionInfoForGroupEditor": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "searchUserForGroup": "Пошук користувача (ідентифікатор, ім'я)",
+  "@searchUserForGroup": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAvailableRoles": "Налаштуйте дозволи",
+  "@configureGroupsAndRolesAvailableRoles": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectedUserFromSystem": "Обраний користувач",
+  "@selectedUserFromSystem": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "changeSelectedUserFromSystem": "Змінити користувача",
+  "@changeSelectedUserFromSystem": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewRolePlaceholder": "Позначення рулону",
+  "@configureGroupsAndRolesPostNewRolePlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesPostNewRoleButton": "Створити роль",
+  "@configureGroupsAndRolesPostNewRoleButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesRemoveSpecificRole": "Видалити",
+  "@configureGroupsAndRolesRemoveSpecificRole": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "configureGroupsAndRolesAddSpecificRole": "Додати",
+  "@configureGroupsAndRolesAddSpecificRole": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "applicationRolesTitle": "Загальносистемні ролі",
+  "@applicationRolesTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "errorLoggingOut": "На жаль, це не спрацювало. Без активного інтернет-з'єднання заборонено!",
+  "@errorLoggingOut": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "applicationRolesInfo": "ЗВЕРНІТЬ УВАГУ! Системні ролі перезаписують ролі груп та їхні дозволи, що означає: якщо користувачеві призначено системну роль із дозволом X, він має цей дозвіл для ВСІХ груп, членом яких він є.. Тому ми рекомендуємо спочатку створити роль ADMIN і видалити всі повноваження з ролі Default_ApplicationRole (новостворений користувач автоматично отримує цю роль за замовчуванням).",
+  "@applicationRolesInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "systemBackOnlineMessage": "Підключено.",
+  "@systemBackOnlineMessage": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineAccessExpiresIn": "Офлайн-доступ закінчується через ",
+  "@offlineAccessExpiresIn": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "offlineAccessExpiresInSuffix": " днів.",
+  "@offlineAccessExpiresInSuffix": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateSettingsGroups": "Тільки вибрані тут групи можуть згодом використовувати шаблон журналу. Зверніть увагу, що тільки користувачі з достатніми правами можуть маніпулювати цими групами! Ви можете скопіювати шаблони журналів для власної групи.",
+  "@protocolTemplateSettingsGroups": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "templateSettingsReminder": "Будь ласка, перевірте налаштування перед збереженням.",
+  "@templateSettingsReminder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipelineError": "Помилка обробки зображення.",
+  "@measurementsMlPipelineError": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipeline": "Заповнити автоматично",
+  "@measurementsMlPipeline": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipelineLoading": "...",
+  "@measurementsMlPipelineLoading": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "pickFromGallery": "Виберіть з галереї",
+  "@pickFromGallery": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "takePhoto": "Сфотографуйте",
+  "@takePhoto": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "measurementsMlPipelineInfo": "Зверніть увагу, що наразі ця функція можлива лише з нашим власним блоком.\n\nЩоб досягти кращих результатів, знімок повинен бути зроблений максимально прямо і з хорошою експозицією.",
+  "@measurementsMlPipelineInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "pickVitalString": "Визнано кілька цінностей, яку з них слід прийняти?",
+  "@pickVitalString": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "pickString": "Візьми на себе.",
+  "@pickString": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "forcedLogoutTitle": "Примусовий вихід?",
+  "@forcedLogoutTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "forcedLogoutContent": "Ця дія не може бути скасована. Всі локальні дані будуть безповоротно видалені! Робіть це тільки в тому випадку, якщо немає іншого виходу.",
+  "@forcedLogoutContent": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "loginWaitTitle": "Йде вхід в систему...",
+  "@loginWaitTitle": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableMultiSelectButton": "Зробіть вибір",
+  "@protocolFillableMultiSelectButton": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolFillableMultiSelectPlaceholder": "Поки що нічого не вибрано",
+  "@protocolFillableMultiSelectPlaceholder": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "navBarItemStats": "Статистика",
+  "@navBarItemStats": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "dialogTitleAbortProtocol": "Струнко!",
+  "@dialogTitleAbortProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "dialogTextAbortProtocol": "Усі незбережені записи втрачено, але ви все одно повернулися?",
+  "@dialogTextAbortProtocol": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectTemplate": "Виберіть протокол",
+  "@selectTemplate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolTemplateStatsInfo": "Для відображення статистики за певним протоколом, будь ласка, виберіть його.",
+  "@protocolTemplateStatsInfo": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "protocolGroupSelector": "Виберіть групу",
+  "@protocolGroupSelector": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectGroupExplanation": "Протокол налаштовується для обраної групи.",
+  "@selectGroupExplanation": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectStartDate": "Виберіть дату початку",
+  "@selectStartDate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "selectEndDate": "Виберіть дату закінчення",
+  "@selectEndDate": {
+   "description": "Text",
+   "type": "text",
+   "placeholders": {}
+  },
+  "statsBasic": "Основна статистика",
+            "@statsBasic": {
+             "description": "Text",
+             "type": "text",
+             "placeholders": {}
+          },
+  "statsBasicSum": "Кількість заповнених протоколів",
+  "@statsBasicSum": {
+    "description": "Базова статистика — загальна кількість",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicAvg": "Середнє на день",
+  "@statsBasicAvg": {
+    "description": "Базова статистика — середнє за день",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicBestWeekday": "Найчастіші дні тижня",
+  "@statsBasicBestWeekday": {
+    "description": "Базова статистика — найактивніші дні",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicAllWeekdays": "Усі дні тижня",
+  "@statsBasicAllWeekdays": {
+    "description": "Базова статистика — усі дні тижня",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicAvgWeekdayHour": "Середнє по годинах у кожен день тижня",
+  "@statsBasicAvgWeekdayHour": {
+    "description": "Базова статистика — погодинна по днях тижня",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsBasicHour": "Година",
+  "@statsBasicHour": {
+    "description": "Одиниця часу — година",
+    "type": "text",
+    "placeholders": {}
+  },
+  "monday": "Понеділок",
+  "@monday": {
+    "description": "День тижня — понеділок",
+    "type": "text",
+    "placeholders": {}
+  },
+  "tuesday": "Вівторок",
+  "@tuesday": {
+    "description": "День тижня — вівторок",
+    "type": "text",
+    "placeholders": {}
+  },
+  "wednesday": "Середа",
+  "@wednesday": {
+    "description": "День тижня — середа",
+    "type": "text",
+    "placeholders": {}
+  },
+  "thursday": "Четвер",
+  "@thursday": {
+    "description": "День тижня — четвер",
+    "type": "text",
+    "placeholders": {}
+  },
+  "friday": "П’ятниця",
+  "@friday": {
+    "description": "День тижня — п’ятниця",
+    "type": "text",
+    "placeholders": {}
+  },
+  "saturday": "Субота",
+  "@saturday": {
+    "description": "День тижня — субота",
+    "type": "text",
+    "placeholders": {}
+  },
+  "sunday": "Неділя",
+  "@sunday": {
+    "description": "День тижня — неділя",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statsExecute": "показати статистику",
+  "@statsExecute": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "protocolDeletionFailed": "Видалення не вдалося",
+  "@protocolDeletionFailed": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "noLongerMemberInfo": "Доступ обмежено – Ви є автором, але більше не входите до групи",
+  "@noLongerMemberInfo": {
+      "description": "",
+      "type": "text",
+      "placeholders": {}
+  },
+  "settingsSaveError": "Журнал не вдалося зберегти, всі поля заповнені? Достатньо дозволів групи? Примітка: Журнали можна скопіювати для власної групи.",
+  "@settingsSaveError": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "copyTemplateToMyGroups": "Скопіювати шаблон протоколу",
+  "@copyTemplateToMyGroups": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorcopyingGroup": "Шаблон протоколу не вдалося скопіювати, будь ласка, зв'яжіться з відповідальним адміністратором.",
+  "@errorcopyingGroup": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "copyTemplateConfirmationContent": "Шаблон журналу копіюється в ті групи, в яких є достатньо прав на редагування.",
+  "@copyTemplateConfirmationContent": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "exportTemplateButton": "Eкспорт",
+  "@exportTemplateButton": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "exportTemplateConfirmationContent": "Шаблон журналу завантажується і може бути пізніше імпортований як новий шаблон.",
+  "@exportTemplateConfirmationContent": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorExportingTemplate": "Не вдалося експортувати шаблон протоколу.",
+  "@errorExportingTemplate": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "successExportingTemplate": "Шаблон протоколу експортовано.",
+  "@successExportingTemplate": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "importTemplateButton": "Імпорт",
+  "@importTemplateButton": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "errorImportingTemplate": "Не вдалося імпортувати шаблон журналу.",
+  "@errorImportingTemplate": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "permissionReadStatisticsDescription": "Дозволяє переглядати статистику.",
+  "@permissionReadStatisticsDescription": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "oldTemplateError": "Для цього протоколу більше не існує шаблону.",
+  "@oldTemplateError": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  },
+  "statisticsFetchError": "Для цього протоколу не вдалося завантажити статистику, можливо, відсутні завершені протоколи.",
+  "@statisticsFetchError": {
+    "description": "",
+    "type": "text",
+    "placeholders": {}
+  }
+
+}
