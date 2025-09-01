@@ -61,7 +61,7 @@ class DatabaseService {
 
       _collection = await BoxCollection.open(
         'hvo_data',
-        {'protocol_templates', 'fillable_protocol_templates', 'protocols', 'user_in_own_groups', 'regexes', 'unsafed_protocols'},
+        {'protocol_templates', 'fillable_protocol_templates', 'protocols', 'user_in_own_groups', 'regexes'},
         path: null,
         key: HiveAesCipher(key),
       );

@@ -1,11 +1,9 @@
-import 'package:app/components/transfer_offline_protocols.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:app/components/category_handler/category.dart';
 import 'package:app/components/field_handler/category_field_handler.dart';
 import 'package:app/components/saver/protocol_template_fill_related/fillable_template_saver.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:app/components/notifier/category_change_notifier.dart';
 import 'package:app/components/role_widget.dart';
 import 'package:app/components/field_handler/widgets/base_field_widget.dart';
@@ -14,7 +12,6 @@ import 'package:app/components/saver/protocol_template_creation_related/backend_
 import 'package:app/components/saver/protocol_template_fill_related/backend_protocol_saver.dart';
 import 'package:app/src/db/database_service.dart';
 import 'package:app/components/notifier/online_status_notifier.dart';
-import 'package:app/components/protocol_offline_saver.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:app/src/role-checker/permission_table.dart';
 
@@ -44,7 +41,6 @@ class FieldsFillableTemplatePage extends StatefulWidget {
   final Map<String, dynamic>? publishedProtocol;
   final bool isEvaluationMode;
   final bool isWatchMode;
-  final String localTemplateId;
   final String groupId;
 
   const FieldsFillableTemplatePage({
@@ -56,7 +52,6 @@ class FieldsFillableTemplatePage extends StatefulWidget {
     this.publishedProtocol,
     this.isEvaluationMode = false,
     this.isWatchMode = false,
-    this.localTemplateId = '',
     required this.groupId,
   });
 
@@ -72,7 +67,6 @@ class _FieldsFillableTemplatePageState
   bool isSending = false;
   TextEditingController commentController = TextEditingController();
   final BackendTemplateSaver backendSaver = BackendTemplateSaver();
-  final offlineProtocolSaver = OfflineProtocolSaver();
   final databaseService = DatabaseService();
 
   @override
@@ -144,13 +138,8 @@ class _FieldsFillableTemplatePageState
 
     try {
       if (backendOk){
-        if (widget.localTemplateId != ''){
-          await TransferOfflineProtocols().performTransfer(widget.localTemplateId);
-        }
         await BackendProtocolSaver().performProtocolSend(
-            context, widget.templateId, widget.publishedProtocol?['id'], widget.categories, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
-      }else{
-        await offlineProtocolSaver.saveProtocolOffline(context, true, widget.categories, widget.templateId, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
+            context, widget.templateId, widget.publishedProtocol?['id'], widget.categories, groupId: widget.groupId);
       }
     } catch (e) {
       debugPrint("Error while sending protocol: $e");
@@ -175,7 +164,7 @@ class _FieldsFillableTemplatePageState
         requiredPermission: [Permission.writeProtocols,Permission.readTemplates],
         allPermissionsRequired: true,
         child: Scaffold(
-      resizeToAvoidBottomInset: !kIsWeb,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: !isWideScreen,
         title: Text(widget.category.name,
@@ -189,7 +178,7 @@ class _FieldsFillableTemplatePageState
         children: [
           Expanded(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, kIsWeb ? 16 + bottomInset : 16),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
               child: isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : fields.isEmpty

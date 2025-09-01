@@ -104,9 +104,8 @@ class BackendProtocolSaver {
     }
   }
 
-  Future<void> performProtocolSend(BuildContext context ,String templateId, String? publishedProtocolId,  List<Category> categories, {bool sendAsDraftOnly = false, String localTemplateId = '', required String groupId}) async {
+  Future<void> performProtocolSend(BuildContext context ,String templateId, String? publishedProtocolId,  List<Category> categories, {bool sendAsDraftOnly = false, required String groupId}) async {
     final coll = await DatabaseService().collection;
-    final localBox = await coll.openSmartMapBox('unsafed_protocols');
     final box = await coll.openSmartMapBox('protocols');
     final protocolData = await box.get(templateId);
 
@@ -153,7 +152,6 @@ class BackendProtocolSaver {
 
     if (success) {
       await box.delete(templateId);
-      await localBox.delete(localTemplateId);
 
       Navigator.pushAndRemoveUntil(
         context,

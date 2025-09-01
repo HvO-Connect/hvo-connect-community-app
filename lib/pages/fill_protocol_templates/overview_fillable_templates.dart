@@ -1,7 +1,6 @@
 import 'package:app/components/dialog_helper.dart';
 import 'package:app/components/role_widget.dart';
 import 'package:app/src/role-checker/permission_table.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/http_request.dart';
 import 'package:app/components/notification_bar.dart';
@@ -13,7 +12,6 @@ import 'package:app/pages/fill_protocol_templates/categories_fillable_template.d
 import 'package:app/src/db/database_service.dart';
 import 'package:app/components/regex_loader.dart';
 import 'package:app/components/user_group_loader.dart';
-import 'package:app/pages/local_protocols/overview_local_protocols.dart';
 import 'package:provider/provider.dart';
 
 import '../../components/group_selection_dialog.dart';
@@ -322,22 +320,6 @@ class _OverviewFillTemplatePageState extends State<OverviewFillableTemplatePage>
                       },
                     ),
                   ),
-                  if (!kIsWeb)
-                    const SizedBox(height: 16.0),
-                  if (!kIsWeb)
-                    Center(
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const OverviewLocalTemplatePage(),
-                            ),
-                          );
-                        },
-                        child: Text(AppLocalizations.of(context)!.localProtocolsPage),
-                      ),
-                    ),
                 ],
               ),
             ),

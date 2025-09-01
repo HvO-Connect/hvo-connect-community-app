@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:app/components/dialog_helper.dart';
 import 'package:app/components/notifier/protocol_evaluation_notifier.dart';
 import 'package:app/components/protocol_downloader.dart';
-import 'package:app/components/protocol_offline_saver.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/category_handler/category.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -15,7 +14,6 @@ import 'package:provider/provider.dart';
 import 'package:app/components/notifier/category_change_notifier.dart';
 import 'package:app/components/role_widget.dart';
 import 'package:app/components/notifier/online_status_notifier.dart';
-import 'package:app/components/transfer_offline_protocols.dart';
 import 'package:app/components/base_confirmation_dialog.dart';
 import 'package:app/components/user_group_loader.dart';
 import 'package:app/src/role-checker/permission_table.dart';
@@ -30,8 +28,6 @@ class CategoriesFillableTemplatePage extends StatefulWidget {
   final Map<String, dynamic>? publishedProtocol;
   final bool isEvaluationMode;
   final bool isWatchMode;
-  final bool isLocalProtocol;
-  final String localTemplateId;
   final String groupId;
 
   const CategoriesFillableTemplatePage({
@@ -41,8 +37,6 @@ class CategoriesFillableTemplatePage extends StatefulWidget {
     this.publishedProtocol,
     this.isEvaluationMode = false,
     this.isWatchMode = false,
-    this.isLocalProtocol = false,
-    this.localTemplateId = '',
     required this.groupId,
   });
 
@@ -55,7 +49,6 @@ class _CategoriesFillableTemplatePageState
     extends State<CategoriesFillableTemplatePage> {
   bool showNotch = false;
   final databaseService = DatabaseService();
-  final offlineProtocolSaver = OfflineProtocolSaver();
   final UserGroupLoader groupLoader = UserGroupLoader();
   final HttpRequest _apiService = HttpRequest();
   late List<Category> categories = [];
@@ -86,21 +79,13 @@ class _CategoriesFillableTemplatePageState
       Map<dynamic, dynamic>? protocol;
       final coll = await DatabaseService().collection;
       final CollectionBox<Map> box;
-      if (widget.isLocalProtocol){
-        box = await coll.openSmartMapBox('unsafed_protocols');
-      }else{
-        box = await coll.openSmartMapBox('protocols');
-      }
+      box = await coll.openSmartMapBox('protocols');
       if (widget.publishedProtocol != null){
         protocol = widget.publishedProtocol?['protocolModel'];
         box.put(widget.templateId, protocol!);
 
       }else{
-        if (widget.isLocalProtocol && widget.localTemplateId != ''){
-          protocol = await box.get(widget.localTemplateId);
-        }else{
-          protocol = await box.get(widget.templateId);
-        }
+        protocol = await box.get(widget.templateId);
       }
 
       if (protocol != null) {
@@ -165,17 +150,12 @@ class _CategoriesFillableTemplatePageState
 
     try {
       if (backendOk){
-        if (widget.localTemplateId != ''){
-          await TransferOfflineProtocols().performTransfer(widget.localTemplateId);
-        }
 
         if (sendAsDraftOnly){
-          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, sendAsDraftOnly: sendAsDraftOnly, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
+          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, sendAsDraftOnly: sendAsDraftOnly, groupId: widget.groupId);
         }else{
-          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
+          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, groupId: widget.groupId);
         }
-      }else {
-        await offlineProtocolSaver.saveProtocolOffline(context, sendAsDraftOnly, categories, widget.templateId, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
       }
 
     } catch (e) {
@@ -278,8 +258,7 @@ class _CategoriesFillableTemplatePageState
             ),
             actions: [
               if (widget.publishedProtocol != null &&
-                  widget.publishedProtocol?['id'] != null &&
-                  !widget.isLocalProtocol)
+                  widget.publishedProtocol?['id'] != null)
                 RoleWidget(
                   requiredPermission: [
                     Permission.manageProtocols
@@ -352,8 +331,6 @@ class _CategoriesFillableTemplatePageState
                                       categories: categories,
                                       publishedProtocol:
                                       widget.publishedProtocol,
-                                      localTemplateId:
-                                      widget.localTemplateId,
                                       groupId: widget.groupId,
                                     ),
                               ),
@@ -504,8 +481,7 @@ class _CategoriesFillableTemplatePageState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.publishedProtocol != null &&
-                      widget.publishedProtocol?['id'] != null &&
-                      !widget.isLocalProtocol)
+                      widget.publishedProtocol?['id'] != null)
                     RoleWidget(
                       requiredPermission: [
                         Permission.readGroupProtocols,
@@ -638,7 +614,6 @@ class _CategoriesFillableTemplatePageState
                 isEvaluationMode: widget.isEvaluationMode,
                 isWatchMode: widget.isWatchMode,
                 publishedProtocol: widget.publishedProtocol,
-                localTemplateId: widget.localTemplateId,
                 groupId: widget.groupId,
               ),
             ),
