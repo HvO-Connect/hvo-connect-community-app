@@ -76,6 +76,11 @@ Open **Settings** -> **Configure permissions**:
 
 The information icon on this page explains the permissions.
 
+### Sharing protocols
+
+The API can create links that open a protocol without a login. This needs a separate share service that is not part of the
+community edition. Sharing is off by default, and the app then shows no share button. Leave `PROTOCOL_SHARING_ENABLED=false` in the API.
+
 ### HTTPS
 
 Use HTTPS outside of your own computer. The browser only allows the encryption of the local data on `https://` or `localhost`.

@@ -12,7 +12,7 @@ This version needs the API of the same release. Update the API first.
 - Logo for exported PDF files
 - Group hierarchy
 - More statistics, for example comparison, durations, helper hours and mileage
-- Sharing of protocols
+- Sharing of protocols. It is off by default and needs a separate share service, see the README.
 - Export and import of the system
 - Login with HiOrg-Server
 - Page with the licenses of all packages
