@@ -1,6 +1,7 @@
+import 'package:app/components/category_handler/template_conditions.dart';
 import 'package:app/components/toggle_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 
 abstract class TemplateField {
   final TextEditingController nameController;
@@ -17,9 +18,22 @@ abstract class TemplateField {
     this.ableToDeactivateMandatory = false,
   }) : nameController = TextEditingController(text: name);
 
+  // Conditions of the field.
+  VisibilityRule? visibility;
+  ConditionGroup? mandatoryOffIf;
+
+  // Called when "mandatory" is switched in the editor.
+  VoidCallback? onMandatoryChanged;
+
   String get name => nameController.text;
 
   Map<String, dynamic> toJson();
+
+  Map<String, dynamic> toTemplateJson() => {
+        ...toJson(),
+        if (visibility != null) 'Visibility': visibility!.toJson(),
+        if (mandatoryOffIf != null) 'MandatoryOffIf': mandatoryOffIf!.toJson(),
+      };
   Widget buildExtraFields(BuildContext context);
 
   void dispose() {
@@ -65,6 +79,7 @@ abstract class TemplateField {
                         ableToDeactivateMandatory = false;
                       }
                     });
+                    onMandatoryChanged?.call();
                   },
                 ),
                 const SizedBox(height: 4),

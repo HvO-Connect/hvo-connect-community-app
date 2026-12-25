@@ -1,14 +1,15 @@
 import 'package:app/components/system_user.dart';
 import 'package:app/src/role-checker/user_data.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 
 class UserSearchAndSelect extends StatefulWidget {
   final Function(SystemUser) onUserSelected;
   final String? groupId;
+  final String? roleId;
   final bool forceReload;
 
-  const UserSearchAndSelect({super.key, required this.onUserSelected, this.groupId, this.forceReload = false,});
+  const UserSearchAndSelect({super.key, required this.onUserSelected, this.groupId, this.roleId, this.forceReload = false,});
 
   @override
   _UserSearchAndSelectState createState() => _UserSearchAndSelectState();
@@ -21,12 +22,15 @@ class _UserSearchAndSelectState extends State<UserSearchAndSelect> {
   bool isSearching = false;
   List<SystemUser> userSearchResults = [];
   List<SystemUser> cachedGroupMembers = [];
+  List<SystemUser> cachedRoleMembers = [];
 
   @override
   void initState() {
     super.initState();
     if (widget.groupId != null) {
       loadGroupMembers();
+    } else {
+      loadApplicationRoleMembers();
     }
   }
 
@@ -46,14 +50,36 @@ class _UserSearchAndSelectState extends State<UserSearchAndSelect> {
     }
   }
 
+  Future<void> loadApplicationRoleMembers() async {
+    final roleId = widget.roleId;
+    if (roleId == null) return;
+    setState(() {
+      isSearching = true;
+    });
+    try {
+      final members = await systemUser.getUsersForApplicationRole(roleId);
+      cachedRoleMembers = members;
+      userSearchResults = List.from(members);
+    } finally {
+      setState(() {
+        isSearching = false;
+      });
+    }
+  }
+
   Future<void> searchUsers(String query) async {
     setState(() {
       isSearching = true;
       userSearchResults = [];
     });
     try {
-      if (query.isEmpty && widget.groupId != null) {
-        userSearchResults = List.from(cachedGroupMembers);
+      final q = query.trim().toLowerCase();
+      if (q.isEmpty) {
+        if (widget.groupId != null) {
+          userSearchResults = List.from(cachedGroupMembers);
+        } else if (widget.roleId != null) {
+          userSearchResults = List.from(cachedRoleMembers);
+        }
       } else {
         userSearchResults = await systemUser.getUserAcrossSystem(query.trim().toLowerCase());
       }
@@ -67,10 +93,12 @@ class _UserSearchAndSelectState extends State<UserSearchAndSelect> {
   @override
   void didUpdateWidget(UserSearchAndSelect oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.forceReload && !isSearching && widget.groupId != null) {
-      setState(() {
-      userSearchResults = List.from(cachedGroupMembers);
-      });
+    if (widget.forceReload && !isSearching) {
+      if (widget.groupId != null) {
+        setState(() => userSearchResults = List.from(cachedGroupMembers));
+      } else if (widget.roleId != null) {
+        setState(() => userSearchResults = List.from(cachedRoleMembers));
+      }
     }
   }
 

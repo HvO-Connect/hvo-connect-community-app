@@ -27,7 +27,7 @@ class BaseConfirmationDialog extends StatelessWidget {
     child: Container(
         padding: const EdgeInsets.all(16.0),
         decoration: BoxDecoration(
-          color: Theme.of(context).dialogBackgroundColor,
+          color: Theme.of(context).dialogTheme.backgroundColor ?? Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(8.0),
         ),
         child: Column(

@@ -1,9 +1,16 @@
+import 'dart:io' show Platform;
 import 'dart:convert';
+import 'package:app/components/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 import 'package:app/components/regex_loader.dart';
+import 'package:app/components/regex_selector.dart';
+import 'package:app/components/upper_case_text_formatter.dart';
+
+import '../../measurements_ml_pipeline.dart';
 
 class MeasurementFieldTemplate extends TemplateField {
   List<String> options;
@@ -90,7 +97,7 @@ class MeasurementFieldTemplate extends TemplateField {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             isExpanded: true,
-                            value: value['Type']?.isEmpty ?? true ? null : value['Type'],
+                            initialValue: value['Type']?.isEmpty ?? true ? null : value['Type'],
                             decoration: InputDecoration(
                               labelText:
                               '${AppLocalizations.of(context)!.protocolTemplateFieldsOption} ${index + 1}',
@@ -182,6 +189,7 @@ class MeasurementFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.options,
     required this.value,
   });
@@ -227,6 +235,7 @@ class _MeasurementFieldFillableWidgetState
   final Map<int, FocusNode> _focusNodes = {};
   final Map<int, String?> _errorMessages = {};
   bool _isLoading = true;
+  bool _scanning = false;
   Map<String, String> _regexMap = {};
 
   @override
@@ -257,7 +266,6 @@ class _MeasurementFieldFillableWidgetState
 
       final existing = existingByType[type];
 
-      // Nur hinzufügen oder überschreiben, wenn leer oder gar nicht vorhanden
       if (existing == null || (existing['Value'] == null || existing['Value'].toString().trim().isEmpty)) {
         updatedList.add(json.encode({
           'Name': name,
@@ -288,6 +296,7 @@ class _MeasurementFieldFillableWidgetState
     final loader = RegexLoader();
     _regexMap = await loader.getAllRegexes();
     _regexMap.forEach((key, value) {
+      AppLogger.d('Loaded regex for type $key: $value');
     });
     setState(() {
       _isLoading = false;
@@ -354,7 +363,9 @@ class _MeasurementFieldFillableWidgetState
                         return RadioListTile<String>(
                           title: Text(value),
                           value: value,
+                          // ignore: deprecated_member_use
                           groupValue: selected,
+                          // ignore: deprecated_member_use
                           onChanged: (val) => setState(() => selected = val!),
                         );
                       }),
@@ -392,13 +403,7 @@ class _MeasurementFieldFillableWidgetState
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
         ),
-        child: ExpansionTile(
-          initiallyExpanded: true,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-          title: Row(
-            children: [
-            ],
-          ),
+        child: Column(
           children: _parsedOptions.asMap().entries.map((entry) {
         if (_isLoading) {
           return const Center(child: CircularProgressIndicator());
@@ -494,6 +499,9 @@ class _MeasurementFieldFillableWidgetState
                   child: TextFormField(
                     controller: controller,
                     focusNode: focusNode,
+                    keyboardType: RegexSelector.keyboardTypeForRegex(_regexMap[fieldType] ?? ''),
+                    textCapitalization: TextCapitalization.characters,
+                    inputFormatters: const [UpperCaseTextFormatter()],
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
                       hintText: AppLocalizations.of(context)!.protocolFillableFieldInput,
@@ -510,7 +518,36 @@ class _MeasurementFieldFillableWidgetState
     ),
     );
 
-    return widget.parent.buildBaseFieldWidget(context, fieldContent);
+    return widget.parent.buildBaseFieldWidget(
+      context,
+      fieldContent,
+      action: !kIsWeb && Platform.isAndroid
+          ? FieldHeaderAction(
+              label: AppLocalizations.of(context)!.measurementsMlPipeline,
+              icon: Icons.camera_alt,
+              onPressed: _scan,
+              busy: _scanning,
+            )
+          : null,
+    );
+  }
+
+  Future<void> _scan() async {
+    const pipeline = MeasurementsMlPipeline();
+    final source = await pipeline.askImageSource(context);
+    if (source == null || !mounted) return;
+    setState(() => _scanning = true);
+    final results = await pipeline.run(context, source);
+    if (!mounted) return;
+    setState(() => _scanning = false);
+    results?.forEach((key, values) {
+      final matchingField = _parsedOptions.firstWhere(
+        (e) => (e['Type'] ?? '').toLowerCase() == key.toLowerCase(),
+        orElse: () => <String, String>{},
+      );
+      final visibleName = matchingField['Name'] ?? key;
+      _handlePipelineResult(key, values, visibleName);
+    });
   }
 }
 

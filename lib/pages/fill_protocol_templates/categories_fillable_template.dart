@@ -1,11 +1,12 @@
-import 'dart:convert';
-
+import 'package:app/components/app_logger.dart';
 import 'package:app/components/dialog_helper.dart';
-import 'package:app/components/notifier/protocol_evaluation_notifier.dart';
 import 'package:app/components/protocol_downloader.dart';
+import 'package:app/components/share/protocol_share_dialog.dart';
+import 'package:app/components/protocol_offline_saver.dart';
+import 'package:app/components/protocol_template_resolver.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/category_handler/category.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/src/db/database_service.dart';
 import 'package:app/components/saver/protocol_template_fill_related/backend_protocol_saver.dart';
 import 'package:app/pages/fill_protocol_templates/fields_fillable_template.dart';
@@ -13,14 +14,16 @@ import 'package:hive_ce/src/box_collection/box_collection_stub.dart';
 import 'package:provider/provider.dart';
 import 'package:app/components/notifier/category_change_notifier.dart';
 import 'package:app/components/role_widget.dart';
+import 'package:app/components/notifier/user_manager_notifier.dart';
 import 'package:app/components/notifier/online_status_notifier.dart';
+import 'package:app/components/transfer_offline_protocols.dart';
 import 'package:app/components/base_confirmation_dialog.dart';
 import 'package:app/components/user_group_loader.dart';
 import 'package:app/src/role-checker/permission_table.dart';
-import 'package:app/pages/evaluate_protocols/overview_evaluate_protocols.dart';
-import 'package:app/components/http_request.dart';
 
 import '../../components/notification_bar.dart';
+import '../../components/widgets/subgroup_info_widget.dart';
+import '../../components/field_handler/widgets/field_card_style.dart';
 
 class CategoriesFillableTemplatePage extends StatefulWidget {
   final String templateId;
@@ -28,6 +31,9 @@ class CategoriesFillableTemplatePage extends StatefulWidget {
   final Map<String, dynamic>? publishedProtocol;
   final bool isEvaluationMode;
   final bool isWatchMode;
+  final bool? isSubgroup;
+  final bool isLocalProtocol;
+  final String localTemplateId;
   final String groupId;
 
   const CategoriesFillableTemplatePage({
@@ -37,6 +43,9 @@ class CategoriesFillableTemplatePage extends StatefulWidget {
     this.publishedProtocol,
     this.isEvaluationMode = false,
     this.isWatchMode = false,
+    this.isSubgroup = false,
+    this.isLocalProtocol = false,
+    this.localTemplateId = '',
     required this.groupId,
   });
 
@@ -49,16 +58,22 @@ class _CategoriesFillableTemplatePageState
     extends State<CategoriesFillableTemplatePage> {
   bool showNotch = false;
   final databaseService = DatabaseService();
+  final offlineProtocolSaver = OfflineProtocolSaver();
   final UserGroupLoader groupLoader = UserGroupLoader();
-  final HttpRequest _apiService = HttpRequest();
   late List<Category> categories = [];
+  late Map<String, dynamic> protocolTemplate;
   bool isLoading = true;
   bool isSending = false;
+  bool _templateAllowsSharing = false;
 
   int selectedCategoryIndex = 0;
 
   String? selectedGroupId;
+  bool _groupsLoaded = false;
   List<Map<String, dynamic>> groupList = [];
+  String? subgroupName;
+
+  bool _templateUnavailable = false;
 
   @override
   void initState() {
@@ -67,10 +82,68 @@ class _CategoriesFillableTemplatePageState
     loadGroups();
   }
 
-  Future<void> loadGroups() async {
-    groupList = await groupLoader.loadGroupsLocal();
+  List<Permission> _downloadPermissions(bool isSubgroup) => isSubgroup
+      ? [Permission.manageChildGroupProtocols]
+      : [Permission.manageProtocols, Permission.downloadOwnProtocols];
+
+  bool _canDownloadPdf() {
+    final bool? isSubgroup =
+        widget.isSubgroup ?? (_groupsLoaded ? !groupList.any((g) => g['id']?.toString() == widget.groupId) : null);
+    if (widget.isLocalProtocol || widget.publishedProtocol?['id'] == null || isSubgroup == null) return false;
+
+    final userManager = context.read<UserManager>();
+    return _downloadPermissions(isSubgroup).any(
+      (permission) => userManager.hasPermission(permission, checkApplication: true, checkGroups: true),
+    );
   }
 
+  Widget _buildTemplateUnavailable(BuildContext context, bool isSubgroup) {
+    final l10n = AppLocalizations.of(context)!;
+    return RoleWidget(
+      requiredPermission: _downloadPermissions(isSubgroup),
+      allPermissionsRequired: false,
+      blockContent: true,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.description_outlined, size: 56, color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 12),
+              Text(
+                l10n.templateUnavailablePdfHint,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => ProtocolDownloader().downloadProtocol(context, widget.publishedProtocol!['id']),
+                icon: const Icon(Icons.download),
+                label: Text(l10n.downloadProtocol),
+                style: FilledButton.styleFrom(foregroundColor: Colors.white),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> loadGroups() async {
+    final groups = await groupLoader.loadGroupsLocal();
+    final names = await groupLoader.loadGroupNamesForProtocolsLocal();
+    if (!mounted) return;
+    setState(() {
+      groupList = groups;
+      subgroupName = names[widget.groupId];
+      _groupsLoaded = true;
+    });
+  }
+
+  // The ID of the backend is stored in the local copy, so the protocol is
+  // updated later and not created again.
+  // Without a template the page is closed, so nothing is overwritten.
   Future<void> loadCategories() async {
     setState(() {
       isLoading = true;
@@ -79,57 +152,45 @@ class _CategoriesFillableTemplatePageState
       Map<dynamic, dynamic>? protocol;
       final coll = await DatabaseService().collection;
       final CollectionBox<Map> box;
-      box = await coll.openSmartMapBox('protocols');
+      if (widget.isLocalProtocol){
+        box = await coll.openSmartMapBox('unsafed_protocols');
+      }else{
+        box = await coll.openSmartMapBox('protocols');
+      }
       if (widget.publishedProtocol != null){
         protocol = widget.publishedProtocol?['protocolModel'];
-        box.put(widget.templateId, protocol!);
+        protocol!['protocolOwnerId'] = widget.publishedProtocol?['id'];
+        await box.put(widget.templateId, protocol);
 
+        AppLogger.d("protocol draft: $protocol");
       }else{
-        protocol = await box.get(widget.templateId);
+        if (widget.isLocalProtocol && widget.localTemplateId != ''){
+          protocol = await box.get(widget.localTemplateId);
+          AppLogger.d("protocol new: $protocol");
+        }else{
+          protocol = await box.get(widget.templateId);
+          AppLogger.d("protocol new: $protocol");
+        }
       }
 
       if (protocol != null) {
-        final CollectionBox<Map> templateBox = await coll.openSmartMapBox('fillable_protocol_templates');
-        Map<dynamic, dynamic>? protocolTemplate = await templateBox.get(widget.templateId);
-        if (protocolTemplate == null){
-          try {
-            final templateVersion = protocol['version'] ?? 0;
-            final response = await _apiService.sendRequest(
-              method: HttpMethod.GET,
-              endpoint: '/template/${widget.templateId}/$templateVersion',
-            );
-
-            final decoded = jsonDecode(response.body);
-            if (decoded is List && decoded.isNotEmpty) {
-              protocolTemplate = Map<String, dynamic>.from(decoded.first);
-            }
-          } catch (e){
-            ErrorNotification(
-              AppLocalizations.of(context)!.oldTemplateError,
-              Icons.error_outline,
-            ).show(context);
+        final template = await _loadProtocolTemplate(protocol);
+        if (template == null) {
+          if (!mounted) return;
+          if (_canDownloadPdf()) {
+            setState(() => _templateUnavailable = true);
+          } else {
+            Navigator.of(context).pop();
           }
+          return;
         }
+        protocolTemplate = template;
 
-        final templateSchema = protocolTemplate?['templateModel']?['Schema'] as List<dynamic>;
-
-        final Map<String, bool> mandatoryMap = {};
-        for (final cat in templateSchema) {
-          final elements = cat['Elements'] as List<dynamic>;
-          for (final element in elements) {
-            final id = element['ID'];
-            final isMandatory = element['Mandatory'] ?? false;
-            if (id != null) {
-              mandatoryMap[id] = isMandatory;
-            }
-          }
-        }
-
+        final templateSchema = template['templateModel']['Schema'] as List<dynamic>;
         final schema = protocol['Schema'] as List<dynamic>;
         setState(() {
-          categories = schema
-              .map((categoryJson) => Category.fromJson(Map<String, dynamic>.from(categoryJson), mandatoryMap))
-              .toList();
+          _templateAllowsSharing = protocolTemplate?['templateModel']?['AllowSharing'] == true;
+          categories = buildProtocolCategories(schema, templateSchema);
         });
       }
     } catch (e) {
@@ -141,7 +202,49 @@ class _CategoriesFillableTemplatePageState
     }
   }
 
+  Future<Map<String, dynamic>?> _loadProtocolTemplate(Map<dynamic, dynamic> protocol) async {
+    final template = await loadProtocolTemplate(
+      widget.templateId,
+      protocol['version'],
+      localId: widget.isLocalProtocol ? widget.localTemplateId : '',
+      allowOtherVersion: widget.isLocalProtocol,
+    );
+
+    if (template == null && mounted) {
+      ErrorNotification(
+        widget.isLocalProtocol
+            ? AppLocalizations.of(context)!.oldTemplateError
+            : AppLocalizations.of(context)!.templateVersionUnavailableError,
+        Icons.error_outline,
+      ).show(context);
+    }
+    return template;
+  }
+
+  // Share button, only for approved protocols that allow sharing.
+  Widget _shareAction(bool? isSubgroupProtocol) {
+    final published = widget.publishedProtocol;
+    final approved = published?['protocolModel']?['State'] == 2;
+    if (published == null || published['id'] == null || widget.isLocalProtocol || !approved || !_templateAllowsSharing) {
+      return const SizedBox.shrink();
+    }
+    final subgroup = isSubgroupProtocol == true;
+    return RoleWidget(
+      requiredPermission: subgroup
+          ? [Permission.manageChildGroupProtocols]
+          : [Permission.manageProtocols, Permission.downloadOwnProtocols],
+      allPermissionsRequired: subgroup,
+      blockContent: true,
+      child: ProtocolShareButton(protocolId: published['id'].toString()),
+    );
+  }
+
   Future<void> handleSendProtocol(bool sendAsDraftOnly) async {
+    if (categories.isEmpty) return;
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await Future.delayed(Duration.zero);
+
     setState(() {
       isSending = true;
     });
@@ -150,16 +253,21 @@ class _CategoriesFillableTemplatePageState
 
     try {
       if (backendOk){
+        if (widget.localTemplateId != ''){
+          await TransferOfflineProtocols().performTransfer(widget.localTemplateId);
+        }
 
         if (sendAsDraftOnly){
-          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, sendAsDraftOnly: sendAsDraftOnly, groupId: widget.groupId);
+          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, sendAsDraftOnly: sendAsDraftOnly, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
         }else{
-          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, groupId: widget.groupId);
+          await BackendProtocolSaver().performProtocolSend(context, widget.templateId, widget.publishedProtocol?['id'], categories, localTemplateId: widget.localTemplateId, groupId: widget.groupId);
         }
+      }else {
+        await offlineProtocolSaver.saveProtocolOffline(context, sendAsDraftOnly, categories, widget.templateId, localTemplateId: widget.localTemplateId, groupId: widget.groupId, template: protocolTemplate);
       }
 
     } catch (e) {
-      debugPrint("Error while sending protocol: $e");
+      AppLogger.e("Error while sending protocol: $e");
     } finally {
       setState(() {
         isSending = false;
@@ -188,14 +296,13 @@ class _CategoriesFillableTemplatePageState
 
       if (success) {
         await box.delete(widget.templateId);
-        Provider.of<ProtocolEvaluationNotifier>(context, listen: false).notifyProtocolEvaluationUpdated();
 
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-              builder: (context) => const OverviewEvaluateProtocolsPage()),
-              (route) => false,
-        );
+        Navigator.pop(context, {
+          'evaluated': true,
+          'protocolId': widget.publishedProtocol?['id'],
+          'status': status,
+        });
+        return;
       }else{
         setState(() {
           isSending = false;
@@ -208,11 +315,31 @@ class _CategoriesFillableTemplatePageState
     }
   }
 
+  // Categories with only hidden fields are left out.
   @override
   Widget build(BuildContext context) {
     final isWideScreen = MediaQuery.of(context).size.width > 800;
     final notifier = Provider.of<MandatoryStatusNotifier>(context);
     final onlineStatus = context.watch<OnlineStatusNotifier>();
+    final isSmallScreen = MediaQuery.of(context).size.width < 400;
+
+    final bool? isSubgroupProtocol =
+        widget.isSubgroup ?? (_groupsLoaded ? !groupList.any((g) => g['id']?.toString() == widget.groupId) : null);
+
+    final bool canSaveButtons   = isSubgroupProtocol == false;
+    final bool showSubgroupInfo = isSubgroupProtocol == true;
+    final bool showSubgroupLoad = isSubgroupProtocol == null;
+
+    final visibleIndices = [
+      for (var index = 0; index < categories.length; index++)
+        if (categories[index].isVisible) index,
+    ];
+    if (visibleIndices.isNotEmpty && !visibleIndices.contains(selectedCategoryIndex)) {
+      selectedCategoryIndex = visibleIndices.firstWhere(
+        (index) => index > selectedCategoryIndex,
+        orElse: () => visibleIndices.last,
+      );
+    }
 
     if (!isWideScreen) {
       return RoleWidget(
@@ -222,6 +349,7 @@ class _CategoriesFillableTemplatePageState
         ],
         allPermissionsRequired: true,
         child: Scaffold(
+          extendBody: true,
           appBar: AppBar(
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
@@ -258,42 +386,72 @@ class _CategoriesFillableTemplatePageState
             ),
             actions: [
               if (widget.publishedProtocol != null &&
-                  widget.publishedProtocol?['id'] != null)
-                RoleWidget(
-                  requiredPermission: [
-                    Permission.manageProtocols
-                  ],
-                  blockContent: true,
-                  child: IconButton(
-                    icon: const Icon(Icons.download, size: 32),
-                    tooltip: AppLocalizations.of(context)!.downloadProtocol,
-                    onPressed: () {
-                      ProtocolDownloader()
-                          .downloadProtocol(
-                          context, widget.publishedProtocol!['id']);
-                    },
-                  ),
-                ),
+                  widget.publishedProtocol?['id'] != null &&
+                  !widget.isLocalProtocol) ...[
+                    if(isSubgroupProtocol!) ...[
+                      RoleWidget(
+                        requiredPermission: [
+                          Permission.manageChildGroupProtocols
+                        ],
+                        blockContent: true,
+                        child: IconButton(
+                          icon: const Icon(Icons.download, size: 32),
+                          tooltip: AppLocalizations.of(context)!.downloadProtocol,
+                          onPressed: () {
+                            ProtocolDownloader()
+                                .downloadProtocol(
+                                context, widget.publishedProtocol!['id']);
+                          },
+                        ),
+                      ),
+                    ] else ...[
+                      RoleWidget(
+                        requiredPermission: [
+                          Permission.manageProtocols, Permission.downloadOwnProtocols
+                        ],
+                        blockContent: true,
+                        allPermissionsRequired: false,
+                        child: IconButton(
+                          icon: const Icon(Icons.download, size: 32),
+                          tooltip: AppLocalizations.of(context)!.downloadProtocol,
+                          onPressed: () {
+                            ProtocolDownloader()
+                                .downloadProtocol(
+                                context, widget.publishedProtocol!['id']);
+                          },
+                        ),
+                      ),
+                    ],
+              ],
+              _shareAction(isSubgroupProtocol),
             ],
           ),
 
           body: isLoading
               ? const Center(child: CircularProgressIndicator())
               : Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: categories.isEmpty
+                  child: _templateUnavailable
+                      ? _buildTemplateUnavailable(context, isSubgroupProtocol ?? true)
+                      : categories.isEmpty
                       ? Center(
                     child: Text(
                       AppLocalizations.of(context)!.noCategoriesMessage,
                     ),
                   )
                       : ListView.builder(
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
+                    itemCount: visibleIndices.length,
+                    itemBuilder: (context, position) {
+                      final index = visibleIndices[position];
                       final category = categories[index];
                       final allMandatoryFilled =
                           category.allMandatoryFilled;
@@ -308,11 +466,13 @@ class _CategoriesFillableTemplatePageState
                                 builder: (context) =>
                                     FieldsFillableTemplatePage(
                                       templateId: widget.templateId,
+                                      template: protocolTemplate,
                                       category: category,
                                       categoryIndex: index,
                                       categories: categories,
                                       isEvaluationMode: true,
                                       isWatchMode: widget.isWatchMode,
+                                      isSubgroup: isSubgroupProtocol,
                                       groupId: widget.groupId,
                                       publishedProtocol:
                                       widget.publishedProtocol,
@@ -326,12 +486,17 @@ class _CategoriesFillableTemplatePageState
                                 builder: (context) =>
                                     FieldsFillableTemplatePage(
                                       templateId: widget.templateId,
+                                      template: protocolTemplate,
                                       category: category,
                                       categoryIndex: index,
                                       categories: categories,
                                       publishedProtocol:
                                       widget.publishedProtocol,
+                                      localTemplateId:
+                                      widget.localTemplateId,
                                       groupId: widget.groupId,
+                                      isSubgroup: isSubgroupProtocol,
+                                      isWatchMode: (isSubgroupProtocol ?? true),
                                     ),
                               ),
                             );
@@ -384,29 +549,36 @@ class _CategoriesFillableTemplatePageState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (!widget.isEvaluationMode && !widget.isWatchMode) ...[
-                    ElevatedButton.icon(
-                      onPressed:
-                      isSending ? null : () => handleSendProtocol(true),
-                      icon: const Icon(Icons.save_as),
-                      label: Text(AppLocalizations.of(context)!.saveAsDraft),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                        isSending ? Colors.grey : Colors.orange,
+                    if (canSaveButtons) ...[
+                      ElevatedButton.icon(
+                        onPressed:
+                        isSending ? null : () => handleSendProtocol(true),
+                        icon: const Icon(Icons.save_as),
+                        label: isSmallScreen ? Text(AppLocalizations.of(context)!.isDraft) : Text(AppLocalizations.of(context)!.saveAsDraft),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                          isSending ? Colors.grey : Colors.orange,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    ElevatedButton.icon(
-                      onPressed:
-                      isSending ? null : () => handleSendProtocol(false),
-                      icon: const Icon(Icons.save),
-                      label: Text(AppLocalizations.of(context)!.saveProtocol),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                        isSending ? Colors.grey : Colors.green,
+                      const SizedBox(width: 16),
+                      ElevatedButton.icon(
+                        onPressed:
+                        isSending ? null : () => handleSendProtocol(false),
+                        icon: const Icon(Icons.save),
+                        label: Text(AppLocalizations.of(context)!.saveProtocol),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                          isSending ? Colors.grey : Colors.green,
+                        ),
                       ),
-                    ),
-                  ] else
-                    if (widget.isEvaluationMode) ...[
+                    ] else ...[
+                      const Spacer(),
+                      if (showSubgroupInfo) subgroupInfoPill(context, groupName: subgroupName),
+                      if (showSubgroupLoad)
+                        const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const Spacer(),
+                    ],
+                  ] else if (widget.isEvaluationMode) ...[
                       ElevatedButton.icon(
                         onPressed:
                         isSending ? null : () => updateProtocolStatus('0'),
@@ -429,7 +601,17 @@ class _CategoriesFillableTemplatePageState
                               .green,
                         ),
                       ),
+                  ] else if (widget.isWatchMode) ...[
+                    if (showSubgroupInfo) ...[
+                      const Spacer(),
+                      subgroupInfoPill(context, groupName: subgroupName),
+                      const Spacer(),
+                    ] else if (showSubgroupLoad)...[
+                      const Spacer(),
+                      const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const Spacer(),
                     ],
+                  ],
                 ],
               ),
             ),
@@ -481,48 +663,77 @@ class _CategoriesFillableTemplatePageState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.publishedProtocol != null &&
-                      widget.publishedProtocol?['id'] != null)
-                    RoleWidget(
-                      requiredPermission: [
-                        Permission.readGroupProtocols,
-                        Permission.manageProtocols
-                      ],
-                      allPermissionsRequired: true,
-                      blockContent: true,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: IconButton(
-                          icon: const Icon(Icons.download, size: 32),
-                          tooltip:
-                              AppLocalizations.of(context)!.downloadProtocol,
-                          onPressed: () {
-                            ProtocolDownloader().downloadProtocol(
-                                context, widget.publishedProtocol!['id']);
-                          },
+                      widget.publishedProtocol?['id'] != null &&
+                      !widget.isLocalProtocol)
+                    if(isSubgroupProtocol!) ...[
+                      RoleWidget(
+                        requiredPermission: [
+                          Permission.manageChildGroupProtocols
+                        ],
+                        blockContent: true,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: IconButton(
+                            icon: const Icon(Icons.download, size: 32),
+                            tooltip:
+                            AppLocalizations.of(context)!.downloadProtocol,
+                            onPressed: () {
+                              ProtocolDownloader().downloadProtocol(
+                                  context, widget.publishedProtocol!['id']);
+                            },
+                          ),
                         ),
                       ),
-                    ),
+                    ]else ...[
+                      RoleWidget(
+                        requiredPermission: [
+                          Permission.manageProtocols, Permission.downloadOwnProtocols
+                        ],
+                        blockContent: true,
+                        allPermissionsRequired: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: IconButton(
+                            icon: const Icon(Icons.download, size: 32),
+                            tooltip:
+                            AppLocalizations.of(context)!.downloadProtocol,
+                            onPressed: () {
+                              ProtocolDownloader().downloadProtocol(
+                                  context, widget.publishedProtocol!['id']);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  _shareAction(isSubgroupProtocol),
                   if (!widget.isEvaluationMode && !widget.isWatchMode) ...[
-                    ElevatedButton.icon(
-                      onPressed:
-                          isSending ? null : () => handleSendProtocol(true),
-                      icon: const Icon(Icons.save_as),
-                      label: Text(AppLocalizations.of(context)!.saveAsDraft),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            isSending ? Colors.grey : Colors.orange,
+                    if (canSaveButtons) ...[
+                      ElevatedButton.icon(
+                        onPressed:
+                        isSending ? null : () => handleSendProtocol(true),
+                        icon: const Icon(Icons.save_as),
+                        label: Text(AppLocalizations.of(context)!.saveAsDraft, overflow: TextOverflow.ellipsis,),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                          isSending ? Colors.grey : Colors.orange,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    ElevatedButton.icon(
-                      onPressed:
-                          isSending ? null : () => handleSendProtocol(false),
-                      icon: const Icon(Icons.save),
-                      label: Text(AppLocalizations.of(context)!.saveProtocol),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isSending ? Colors.grey : Colors.green,
+                      const SizedBox(width: 16),
+                      ElevatedButton.icon(
+                        onPressed:
+                        isSending ? null : () => handleSendProtocol(false),
+                        icon: const Icon(Icons.save),
+                        label: Text(AppLocalizations.of(context)!.saveProtocol),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isSending ? Colors.grey : Colors.green,
+                        ),
                       ),
-                    ),
+                    ] else ...[
+                        const SizedBox(width: 8),
+                        if (showSubgroupInfo) subgroupInfoPill(context, groupName: subgroupName),
+                        if (showSubgroupLoad)
+                          const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                    ],
                   ] else if (widget.isEvaluationMode) ...[
                     ElevatedButton.icon(
                       onPressed:
@@ -545,75 +756,126 @@ class _CategoriesFillableTemplatePageState
                         backgroundColor: isSending ? Colors.grey : Colors.green,
                       ),
                     ),
+                  ] else if (widget.isWatchMode) ...[
+                    if (showSubgroupInfo) ...[
+                      const SizedBox(width: 8),
+                      subgroupInfoPill(context, groupName: subgroupName),
+                    ] else if (showSubgroupLoad) ...[
+                      const SizedBox(width: 8),
+                      const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ],
                   ],
                 ],
               ),
             ),
           ],
         ),
-        body: categories.isEmpty
+        body: _templateUnavailable
+            ? _buildTemplateUnavailable(context, isSubgroupProtocol ?? true)
+            : categories.isEmpty
             ? const Center(child: CircularProgressIndicator())
             : Row(
           children: [
-            SizedBox(
-              width: 200,
-              child: ListView.builder(
-                itemCount: categories.length,
-                itemBuilder: (context, index) {
+            Container(
+              width: 220,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white.withValues(alpha: 0.025)
+                    : Colors.black.withValues(alpha: 0.02),
+                border: Border(
+                  right: BorderSide(
+                    color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+              child: ListView.separated(
+                itemCount: visibleIndices.length,
+                separatorBuilder: (context, position) => const SizedBox(height: 4),
+                itemBuilder: (context, position) {
+                  final index = visibleIndices[position];
                   final cat = categories[index];
                   final isSelected = selectedCategoryIndex == index;
+                  final palette = FieldCardPalette.of(context);
+                  final mutedColor =
+                      Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.68);
 
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    visualDensity: const VisualDensity(horizontal: 0, vertical: 1),
-                    selected: isSelected,
-                    selectedTileColor: Colors.grey[300],
-                    leading: Icon(
-                      isSelected ? Icons.folder_copy : Icons.folder,
-                      color: isSelected ? Colors.blueGrey : Colors.grey[800],
-                      size: 26,
-                    ),
-                    title: Tooltip(
-                    message: cat.name,
-                    child: Text(
-                      cat.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        fontSize: 16,
+                  return Material(
+                    color: isSelected
+                        ? palette.accent.withValues(alpha: 0.14)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        setState(() => selectedCategoryIndex = index);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isSelected ? Icons.folder_copy : Icons.folder_outlined,
+                              color: isSelected ? palette.accent : mutedColor,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Tooltip(
+                                message: cat.name,
+                                child: Text(
+                                  cat.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight:
+                                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                                    fontSize: 14.5,
+                                    color: isSelected ? palette.accent : mutedColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            cat.notFilledButMandatory > 0
+                                ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.warning_amber, color: Colors.red, size: 18,),
+                                const SizedBox(width: 2),
+                                Text(
+                                  '${cat.notFilledButMandatory}',
+                                  style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 15),
+                                ),
+                              ],
+                            )
+                                : const Icon(Icons.check_circle, color: Color(0xFF028C00), size: 18),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                    trailing: cat.notFilledButMandatory > 0
-                      ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.warning_amber, color: Colors.red, size: 20,),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${cat.notFilledButMandatory}',
-                        style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 20),
-                      ),
-                    ],
-                  )
-                      : const Icon(Icons.check_circle, color: Color(0xFF028C00)),
-                    onTap: () => setState(() => selectedCategoryIndex = index),
                   );
                 },
               ),
             ),
-            const VerticalDivider(thickness: 1, width: 1),
             Expanded(
               child: FieldsFillableTemplatePage(
                 key: ValueKey('cat_${selectedCategoryIndex}_${categories[selectedCategoryIndex].name}'),
                 templateId: widget.templateId,
+                template: protocolTemplate,
                 category: categories[selectedCategoryIndex],
                 categoryIndex: selectedCategoryIndex,
                 categories: categories,
                 isEvaluationMode: widget.isEvaluationMode,
-                isWatchMode: widget.isWatchMode,
+                isWatchMode: widget.isWatchMode || (isSubgroupProtocol ?? true),
+                isSubgroup: isSubgroupProtocol,
                 publishedProtocol: widget.publishedProtocol,
+                localTemplateId: widget.localTemplateId,
                 groupId: widget.groupId,
               ),
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app/src/role-checker/permission_table.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 
 class RolePermissionSelectionTable extends StatelessWidget {
   final List<Permission> rolePermissions;
@@ -20,7 +20,7 @@ class RolePermissionSelectionTable extends StatelessWidget {
     }).toList();
 
     return Card(
-      elevation: 3,
+      elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -35,7 +35,7 @@ class RolePermissionSelectionTable extends StatelessWidget {
               headingRowColor: WidgetStateColor.resolveWith(
                       (states) => Colors.blueGrey.shade100),
               dataRowColor: WidgetStateColor.resolveWith(
-                      (states) => Colors.white.withOpacity(0.5)),
+                      (states) => Colors.white.withValues(alpha: 0.5)),
               columns: [
                 DataColumn(
                   label: Text(

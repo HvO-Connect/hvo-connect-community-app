@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 
 import '../widgets/readable_field_widget.dart';
@@ -58,6 +58,7 @@ class CheckboxFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     this.value = '',
   });
 
@@ -76,23 +77,66 @@ class CheckboxFieldFillable extends FillableFieldWidget {
       builder: (context, setState) {
         final bool isChecked = value == 'true';
 
-        final fieldContent = Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Checkbox(
-              value: isChecked,
-              onChanged: (checked) {
-                setState(() {
-                  value = checked == true ? 'true' : '';
-                  onValueChange!(value);
-                });
-              },
-            ),
-          ],
+        final fieldContent = _BigCheckbox(
+          value: isChecked,
+          onTap: () {
+            setState(() {
+              value = isChecked ? '' : 'true';
+              onValueChange!(value);
+            });
+          },
         );
 
         return buildBaseFieldWidget(context, fieldContent);
       },
+    );
+  }
+}
+
+class _BigCheckbox extends StatelessWidget {
+  final bool value;
+  final VoidCallback? onTap;
+
+  const _BigCheckbox({required this.value, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    const duration = Duration(milliseconds: 150);
+    final color = value ? Colors.blueGrey : Colors.grey;
+
+    return Semantics(
+      checked: value,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: duration,
+          width: double.infinity,
+          height: 60,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            border: Border.all(color: color, width: 2),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: AnimatedSwitcher(
+            duration: duration,
+            transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+            child: value
+                ? const Icon(Icons.check_rounded, key: ValueKey(true), size: 40, color: Colors.blueGrey)
+                : Container(
+                    key: const ValueKey(false),
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey, width: 2),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                  ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -106,6 +150,7 @@ class CheckboxFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 

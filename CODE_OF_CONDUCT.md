@@ -6,7 +6,7 @@ We follow the [Contributor Covenant](https://www.contributor-covenant.org/versio
 We want to create a welcoming and safe community. Everyone interacting with this project’s codebase, issue tracker, chat, or pull requests is expected to follow this Code of Conduct.
 
 ## Enforcement
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting the maintainers at [INSERT CONTACT EMAIL].
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting the maintainers at contact@hvo-connect.de.
 
 All complaints will be reviewed and investigated and will result in a response that is appropriate to the circumstances.
 

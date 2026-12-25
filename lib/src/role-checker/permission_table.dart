@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 
 enum PermissionContext {
   group,
@@ -61,8 +61,14 @@ extension LocalizedPermission on Permission {
         return loc.permissionWriteGroupProtocolsDescription;
       case Permission.fullAccessGroupProtocols:
         return loc.permissionFullAccessGroupProtocolsDescription;
+      case Permission.readChildGroupProtocols:
+        return loc.permissionReadChildGroupProtocolsDescription;
       case Permission.manageProtocols:
         return loc.permissionManageProtocolsDescription;
+      case Permission.manageChildGroupProtocols:
+        return loc.permissionManageChildGroupProtocolsDescription;
+      case Permission.downloadOwnProtocols:
+        return loc.permissionDownloadOwnProtocolsDescription;
       case Permission.writeTemplates:
         return loc.permissionWriteTemplatesDescription;
       case Permission.readTemplates:
@@ -71,14 +77,28 @@ extension LocalizedPermission on Permission {
         return loc.permissionFullAccessTemplatesDescription;
       case Permission.manageTemplates:
         return loc.permissionManageTemplatesDescription;
+      case Permission.deleteRole:
+        return loc.permissionDeleteRoleDescription;
       case Permission.createRole:
         return loc.permissionCreateRoleDescription;
       case Permission.manageGroup:
         return loc.permissionManageGroupDescription;
+      case Permission.deleteGroup:
+        return loc.permissionDeleteGroupDescription;
       case Permission.createGroup:
         return loc.permissionCreateGroupDescription;
       case Permission.readStatistics:
         return loc.permissionReadStatisticsDescription;
+      case Permission.readChildGroupStatistics:
+        return loc.permissionReadChildGroupStatisticsDescription;
+      case Permission.manageVehicles:
+        return loc.permissionManageVehiclesDescription;
+      case Permission.systemExport:
+        return loc.permissionSystemExportDescription;
+      case Permission.manageAddressBook:
+        return loc.permissionManageAddressBookDescription;
+      case Permission.manageBranding:
+        return loc.permissionManageBrandingDescription;
       default:
         return description;
     }
@@ -88,7 +108,7 @@ extension LocalizedPermission on Permission {
 enum Permission implements Comparable<Permission>{
   readProtocols(
     label: 'read_protocols',
-    description: 'Erlaubt das Auslesen von Protokollen',
+    description: 'Erlaubt das Lesen von Protokollen',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   writeProtocols(
@@ -99,27 +119,42 @@ enum Permission implements Comparable<Permission>{
   fullAccessProtocols(
     label: 'full_access_protocols',
     description: 'Beinhaltet read_protocols und write_protocols',
-    context: {PermissionContext.applicationWide, PermissionContext.group},
+    context: {},
   ),
   readGroupProtocols(
     label: 'read_group_protocols',
-    description: 'Erlaubt das Auslesen von Protokollen von Gruppenmitgliedern',
+    description: 'Erlaubt das Lesen von Protokollen von Gruppenmitgliedern',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   writeGroupProtocols(
     label: 'write_group_protocols',
-    description: 'Erlaubt das bearbeiten von Protokollen von Gruppenmitgliedern',
-    context: {PermissionContext.applicationWide, PermissionContext.group},
+    description: 'Erlaubt das Bearbeiten von Protokollen von Gruppenmitgliedern',
+    context: {},
   ),
   fullAccessGroupProtocols(
     label: 'full_access_group_protocols',
     description: 'Beinhaltet read_group_protocols und write_group_protocols',
+    context: {},
+  ),
+  readChildGroupProtocols(
+    label: 'read_child_group_protocols',
+    description: 'Erlaubt das Lesen von Protokollen aller Subgruppen',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   manageProtocols(
     label: 'manage_protocols',
-    description: 'Erlaubt das Management von Protokollen und das Approval-System',
+    description: 'Erlaubt Zugriff auf das Approval-System',
     context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  manageChildGroupProtocols(
+    label: 'manage_child_group_protocols',
+    description: 'Erlaubt Zugriff auf das Approval-System für Subgruppen',
+    context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  downloadOwnProtocols(
+    label: 'download_own_protocols',
+    description: 'Erlaubt das downloaden von eigenen Protokollen',
+    context: {PermissionContext.group},
   ),
   writeTemplates(
     label: 'write_templates',
@@ -128,38 +163,78 @@ enum Permission implements Comparable<Permission>{
   ),
   readTemplates(
     label: 'read_templates',
-    description: 'Erlaubt das Auslesen von Protokollvorlagen',
+    description: 'Erlaubt das Auslesen von Protokollvorlagen (für jeden Nutzer notwendig!)',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   fullAccessTemplates(
     label: 'full_access_templates',
     description: 'Beinhalte read_templates und write_templates',
-    context: {PermissionContext.applicationWide, PermissionContext.group},
+    context: {},
   ),
   manageTemplates(
     label: 'manage_templates',
-    description: 'Erlaubt die Löschung von Templates',
+    description: 'Erlaubt das Löschen von Vorlagen',
+    context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  deleteRole(
+    label: 'delete_role',
+    description: 'Erlaubt es Rollen einer Gruppe zu löschen',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   createRole(
     label: 'create_role',
-    description: 'Erlaubt es Rollen zu erstellen und Berechtigungen zu zuweisen (nur Berechtigungen, welche der Nutzer selbst hat)',
+    description: 'Erlaubt es Rollen zu erstellen und Berechtigungen zuzuweisen',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   manageGroup(
     label: 'manage_group',
-    description: 'Erlaubt es allgemeine Anpassung an der Gruppe vorzunehmen bspw.: Namensänderung',
+    description: 'Erlaubt es allgemeine Anpassung an der Gruppe vorzunehmen, bspw. das hinzufügen/entfernen von Mitgliedern',
+    context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  deleteGroup(
+    label: 'delete_group',
+    description: 'Erlaubt es Gruppen zu archivieren',
     context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   createGroup(
     label: 'create_group',
     description: 'Erlaubt es Gruppen zu erstellen',
-    context: {PermissionContext.applicationWide},
+    context: {PermissionContext.applicationWide, PermissionContext.group},
   ),
   readStatistics(
     label: 'read_statistics',
-    description: 'Erlaubt es Statistiken zu sehen',
+    description: 'Erlaubt es Statistiken einzusehen',
     context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  readChildGroupStatistics(
+    label: 'read_child_group_statistics',
+    description: 'Erlaubt es, Statistiken aller Subgruppen einzusehen (zusätzlich zu read_statistics)',
+    context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  editHierarchy(
+    label: 'edit_hierarchy',
+    description: 'Es erlaubt das Anlegen und Bearbeiten von Untergruppen.',
+    context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  manageVehicles(
+    label: 'manage_vehicles',
+    description: 'Erlaubt es Fahrzeuge einer Gruppe anzulegen, zu bearbeiten und zu archivieren.',
+    context: {PermissionContext.applicationWide, PermissionContext.group},
+  ),
+  systemExport(
+    label: 'system:export',
+    description: 'Erlaubt den Export und Import von Systemdaten (verschlüsselt).',
+    context: {PermissionContext.applicationWide},
+  ),
+  manageAddressBook(
+    label: 'system:manage_address_book',
+    description: 'Erlaubt es, die Adressliste herunterzuladen und zu ersetzen.',
+    context: {PermissionContext.applicationWide},
+  ),
+  manageBranding(
+    label: 'system:manage_branding',
+    description: 'Erlaubt es, das Logo für PDFs hochzuladen und zu entfernen.',
+    context: {PermissionContext.applicationWide},
   );
 
   final String label;

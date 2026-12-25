@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:app/components/address_book/address_book.dart';
+import 'package:app/components/address_book/address_take_over_button.dart';
+import 'package:app/components/address_book/protocol_address.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'dart:convert';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 import 'package:country_picker/country_picker.dart';
@@ -180,6 +183,7 @@ class AddressFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.options,
     required this.value,
   });
@@ -220,6 +224,7 @@ class _AddressFieldFillableWidgetState extends State<AddressFieldFillableWidget>
   static const String safeDelimiter = "\u241EDELIM\u241E";
   late List<Map<String, String>> parsedOptions;
   late Map<String, TextEditingController> controllers;
+  String? _nameEntry;
 
   @override
   void initState() {
@@ -242,6 +247,12 @@ class _AddressFieldFillableWidgetState extends State<AddressFieldFillableWidget>
 
     final updatedList = <String>[];
 
+    final existingName = existingByType[addressNameType];
+    if (existingName != null && addressNameOf([json.encode(existingName)]) != null) {
+      _nameEntry = json.encode(existingName);
+      updatedList.add(_nameEntry!);
+    }
+
     for (final optionJson in widget.parent.options) {
       final option = json.decode(optionJson);
       final String type = option['Type'];
@@ -249,7 +260,6 @@ class _AddressFieldFillableWidgetState extends State<AddressFieldFillableWidget>
 
       final existing = existingByType[type];
 
-      // Nur hinzufügen oder überschreiben, wenn leer oder gar nicht vorhanden
       if (existing == null || (existing['Value'] == null || existing['Value'].toString().trim().isEmpty)) {
         updatedList.add(json.encode({
           'Name': name,
@@ -310,25 +320,66 @@ class _AddressFieldFillableWidgetState extends State<AddressFieldFillableWidget>
     super.dispose();
   }
 
+  void _publishValue() {
+    setState(() {
+      widget.parent.value = [
+        ?_nameEntry,
+        ...parsedOptions.map((option) => json.encode(option)),
+      ];
+    });
+    widget.onValueChange(widget.parent.value.join(safeDelimiter));
+  }
+
   void updateValue(String key, String newValue) {
     for (var option in parsedOptions) {
       if (option['Type'] == key) {
         option['Value'] = newValue;
       }
     }
-    setState(() {
-      widget.parent.value = parsedOptions.map((option) => json.encode(option)).toList();
-    });
-    widget.onValueChange(widget.parent.value.join(safeDelimiter));
+    if (addressTypesClearingName.contains(key)) {
+      _nameEntry = null;
+    }
+    _publishValue();
+  }
+
+  void _removeName() {
+    _nameEntry = null;
+    _publishValue();
+  }
+
+  // Fills the field with the picked address.
+  void _applyPicked(PickedAddress picked) {
+    widget.parent.value = applyPickedAddress(
+      options: widget.parent.options,
+      address: picked,
+    );
+    _nameEntry = picked.bookName == null ? null : widget.parent.value.first;
+    _parseOptions();
+    for (final option in parsedOptions) {
+      controllers[option['Type']]?.text = option['Value'] ?? '';
+    }
+    _publishValue();
+  }
+
+  Widget _buildNameChip(String name) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4.0),
+      child: InputChip(
+        avatar: const Icon(Icons.place_outlined, size: 18),
+        label: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+        onDeleted: _removeName,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final name = _nameEntry == null ? null : addressNameOf([_nameEntry!]);
     final fieldContent = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: parsedOptions.asMap().entries.map((entry) {
-        final field = entry.value;
-
+      children: [
+        if (name != null) _buildNameChip(name),
+        ...parsedOptions.map((field) {
         if (field['Type'] == 'Country') {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -382,144 +433,17 @@ class _AddressFieldFillableWidgetState extends State<AddressFieldFillableWidget>
             ),
           );
         }
-      }).toList(),
+      }),
+      ],
     );
 
-    return widget.parent.buildBaseFieldWidget(context, fieldContent);
-  }
-}
-
-
-
-/*
-class AddressFieldFillable extends FillableFieldWidget {
-  List<String> options;
-  List<String> value;
-
-  AddressFieldFillable({
-    required super.category,
-    required super.id,
-    required super.name,
-    required super.mandatory,
-    required super.ableToDeactivateMandatory,
-    super.deactivateMandatory,
-    required this.options,
-    required this.value,
-  });
-
-  @override
-  Map<String, dynamic> toJson() {
-    return {
-      'ID': id,
-      'Value': value,
-      'DeactivateMandatory': deactivateMandatory,
-    };
-  }
-
-  @override
-  Widget buildFieldWidget(BuildContext context, Function(String) onValueChange) {
-    const String safeDelimiter = "\u241EDELIM\u241E";
-
-    List<Map<String, String>> parsedOptions = options.map((option) {
-      final Map<String, String> decoded = Map<String, String>.from(json.decode(option));
-
-      final matchingValue = value.firstWhere(
-            (v) => json.decode(v)['Type'] == decoded['Type'],
-        orElse: () => "",
-      );
-
-      if (matchingValue != "") {
-        decoded['Value'] = json.decode(matchingValue)['Value'] ?? '';
-      } else if (!decoded.containsKey('Value')) {
-        decoded['Value'] = '';
-      }
-
-      return decoded;
-    }).toList();
-
-
-    final Map<String, TextEditingController> controllers = {
-      for (var option in parsedOptions)
-        option['Type']!: TextEditingController(text: option['Value'] ?? ''),
-    };
-
-    return StatefulBuilder(
-      builder: (context, setState) {
-        void updateValue(String key, String newValue) {
-            for (var option in parsedOptions) {
-              if (option['Type'] == key) {
-                option['Value'] = newValue;
-              }
-            }
-            value = parsedOptions.map((option) => json.encode(option)).toList();
-            onValueChange(value.join(safeDelimiter));
-        }
-
-        final fieldContent = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: parsedOptions.asMap().entries.map((entry) {
-            final field = entry.value;
-
-            if (field['Type'] == 'Country') {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        field['Value']?.isEmpty ?? true
-                            ? '${field['Name']} ${AppLocalizations.of(context)!.protocolFillableFieldCountryPlaceholder}'
-                            : field['Value']!,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        showCountryPicker(
-                          context: context,
-                          showPhoneCode: false,
-                          onSelect: (Country country) {
-                            setState(() {
-                              updateValue(field['Type']!, country.name);
-                            });
-                          },
-                        );
-                      },
-                      child: Text(AppLocalizations.of(context)!.protocolFillableFieldSetButton),
-                    ),
-                  ],
-                ),
-              );
-            } else {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextFormField(
-                      controller: controllers[field['Type']!],
-                      decoration: InputDecoration(
-                        labelText: field['Name'],
-                        border: const OutlineInputBorder(),
-                      ),
-                      onChanged: (newValue) {
-                        updateValue(field['Type']!, newValue.trim());
-                      },
-                    ),
-                  ],
-                ),
-              );
-            }
-          }).toList(),
-        );
-
-        return buildBaseFieldWidget(context, fieldContent);
-      },
+    return widget.parent.buildBaseFieldWidget(
+      context,
+      fieldContent,
+      textAction: AddressTakeOverButton(fieldId: widget.parent.id, onPicked: _applyPicked),
     );
   }
 }
 
- */
+
+

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
 import 'package:app/components/regex_selector.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 
 class ProcessNumberFieldTemplate extends TemplateField {
@@ -45,7 +45,7 @@ class ProcessNumberFieldTemplate extends TemplateField {
         )
             .key;
 
-        void _updateFields(String updatedRegex) {
+        void updateFields(String updatedRegex) {
           setState(() {
             regex = updatedRegex;
             selectedRegexLabel = predefinedRegexes.entries
@@ -75,7 +75,7 @@ class ProcessNumberFieldTemplate extends TemplateField {
                 context: context,
                 selectedLabel: selectedRegexLabel,
                 customRegexController: regexController,
-                onRegexSelected: _updateFields,
+                onRegexSelected: updateFields,
                 onLabelChange: (label) {
                   setState(() {
                     selectedRegexLabel = label;
@@ -104,6 +104,7 @@ class ProcessNumberFieldFillable extends FillableFieldWidget {
     required super.ableToDeactivateMandatory,
     required this.regex,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.value,
   }) {
     valueController = TextEditingController(text: value);
@@ -144,9 +145,6 @@ class ProcessNumberFieldFillable extends FillableFieldWidget {
   }
 
   TextInputType _getKeyboardType() {
-    if (regex == r'^[0-9]*$') {
-      return TextInputType.number;
-    }
-    return TextInputType.text;
+    return RegexSelector.keyboardTypeForRegex(regex);
   }
 }

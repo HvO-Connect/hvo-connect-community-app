@@ -1,7 +1,11 @@
 import 'dart:convert';
+import 'package:app/components/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/http_request.dart';
 import 'package:app/src/db/database_service.dart';
+import 'package:app/components/category_handler/condition_editor_model.dart';
+
+enum FieldsAllVersionsPurpose { analysis, search }
 
 class BackendTemplateSaver {
   final databaseService = DatabaseService();
@@ -24,12 +28,13 @@ class BackendTemplateSaver {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchEditableTemplates(BuildContext context) async {
+  Future<List<Map<String, dynamic>>> fetchEditableTemplates(BuildContext context, {bool Function()? isStillNeeded}) async {
     try {
       final response = await HttpRequest().sendRequest(
         method: HttpMethod.GET,
         endpoint: '/template/editable',
         context: context,
+        isStillNeeded: isStillNeeded,
       );
 
       if (response.statusCode == 200) {
@@ -43,12 +48,32 @@ class BackendTemplateSaver {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchTemplatesForStatistics(BuildContext context) async {
+  Future<List<Map<String, dynamic>>> fetchPredefinedTemplates(BuildContext context) async {
+    try {
+      final response = await HttpRequest().sendRequest(
+        method: HttpMethod.GET,
+        endpoint: '/template/predefined',
+        context: context,
+      );
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = json.decode(response.body);
+        return data.map<Map<String, dynamic>>((e) => Map<String, dynamic>.from(e)).toList();
+      } else {
+        throw Exception("Error getting predefined templates from backend");
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchTemplatesForStatistics(BuildContext context, {bool Function()? isStillNeeded}) async {
     try {
       final response = await HttpRequest().sendRequest(
         method: HttpMethod.GET,
         endpoint: '/template/statistics',
         context: context,
+        isStillNeeded: isStillNeeded,
       );
 
       if (response.statusCode == 200) {
@@ -84,7 +109,7 @@ class BackendTemplateSaver {
       );
 
       if (response.statusCode == 200) {
-        return response.body; // Template-ID
+        return response.body;
       } else {
         throw Exception("Error while posting template");
       }
@@ -93,6 +118,7 @@ class BackendTemplateSaver {
     }
   }
 
+  // The request replaces the whole template, so all fields have to be sent.
   Future<void> updateTemplateOnBackend({
     required BuildContext context,
     required String templateId,
@@ -104,19 +130,33 @@ class BackendTemplateSaver {
     required List<String> nameFieldOfProtocol,
     required String language,
     required bool approvalProcess,
+    bool allowSharing = false,
+    bool? editInExpertMode,
+    bool? isPredefined,
+    Map<String, dynamic>? predefined,
   }) async {
     try {
+      final coll = await DatabaseService().collection;
+      final box = await coll.openSmartMapBox('protocol_templates');
+      final stored = await box.get(templateId);
+
       final cleanTemplate = {
         'Name': name.trimLeft(),
         'Description': description.trimLeft(),
         'Language': language,
         'ApprovalProcess': approvalProcess,
+        'AllowSharing': allowSharing,
         'NameFieldOfProtocol': nameFieldOfProtocol,
         'GroupIds': groupIds,
         'Actions': actions,
         'Schema': categories,
+        'EditInExpertMode': ?editInExpertMode,
+        'IsPredefined': ?isPredefined,
+        'Predefined': ?predefined,
+        if (stored != null) 'ConversionWarnings': openConversionWarningsJson(stored['ConversionWarnings'], categories),
       };
 
+      AppLogger.d('Template FOR BACKEND: $cleanTemplate');
       await HttpRequest().sendRequest(
         method: HttpMethod.PUT,
         endpoint: '/template/$templateId',
@@ -128,12 +168,15 @@ class BackendTemplateSaver {
     }
   }
 
+  // The request replaces the whole template, so all fields have to be sent.
   Future<void> updateCategoryOnBackend({
     required String templateId,
     required int index,
     required String name,
     required nameFieldOfProtocol,
     required List<Map<String, dynamic>> elements,
+    Object? visibility,
+    bool? editInExpertMode,
   }) async {
     try {
       final coll = await DatabaseService().collection;
@@ -147,6 +190,7 @@ class BackendTemplateSaver {
       final updatedCategory = {
         'Name': name.trim(),
         'Elements': elements,
+        'Visibility': ?visibility,
       };
 
       final schema = template['Schema'] as List;
@@ -161,11 +205,17 @@ class BackendTemplateSaver {
         'Description': template['Description'],
         'Language': template['Language'],
         'ApprovalProcess': template['ApprovalProcess'],
+        'AllowSharing': template['AllowSharing'] ?? false,
         'NameFieldOfProtocol': nameFieldOfProtocol,
         'GroupIds': template['GroupIds'],
         'Actions': template['Actions'],
         'Schema': schema,
+        'EditInExpertMode': ?editInExpertMode,
+        if (template['IsPredefined'] != null) 'IsPredefined': template['IsPredefined'],
+        if (template['Predefined'] != null) 'Predefined': template['Predefined'],
+        'ConversionWarnings': openConversionWarningsJson(template['ConversionWarnings'], schema),
       };
+      AppLogger.d('SAVED TO BACKEND: $cleanTemplate');
       await HttpRequest().sendRequest(
           method: HttpMethod.PUT,
           endpoint: '/template/$templateId',
@@ -173,6 +223,30 @@ class BackendTemplateSaver {
       );
     } catch (e) {
       throw Exception("Error: $e");
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchFieldsAllVersions(
+      BuildContext context,
+      String templateId, {
+        FieldsAllVersionsPurpose purpose = FieldsAllVersionsPurpose.analysis,
+      }) async {
+    try {
+      final response = await HttpRequest().sendRequest(
+        method: HttpMethod.GET,
+        endpoint: '/template/$templateId/fields/all-versions',
+        queryParameters: {'purpose': purpose.name},
+        context: context,
+      );
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = json.decode(response.body);
+        return data.map<Map<String, dynamic>>((e) => Map<String, dynamic>.from(e)).toList();
+      } else {
+        throw Exception("Error getting fields (all versions) from backend");
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 

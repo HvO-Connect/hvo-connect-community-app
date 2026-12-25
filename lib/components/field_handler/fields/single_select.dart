@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
 import 'package:app/components/toggle_button.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
+import 'package:app/components/field_handler/widgets/options_list_editor.dart';
 
 import '../widgets/readable_field_widget.dart';
 
@@ -39,14 +40,8 @@ class SingleSelectFieldTemplate extends TemplateField {
 
   @override
   Widget buildExtraFields(BuildContext context) {
-    final controllers = options.map((option) => TextEditingController(text: option)).toList();
     return StatefulBuilder(
       builder: (context, setState) {
-
-        void updateOptions() {
-          options = controllers.map((controller) => controller.text).toList();
-        }
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -68,49 +63,9 @@ class SingleSelectFieldTemplate extends TemplateField {
                 });
               },
             ),
-            Text(AppLocalizations.of(context)!.protocolTemplateFieldsOptions),
-            const SizedBox(height: 4),
-            ...controllers.asMap().entries.map((entry) {
-              final index = entry.key;
-              final controller = entry.value;
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          labelText: '${AppLocalizations.of(context)!.protocolTemplateFieldsOption} ${index + 1}',
-                          border: const OutlineInputBorder(),
-                        ),
-                        controller: controller,
-                        onChanged: (value) {
-                          setState(updateOptions);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () {
-                        setState(() {
-                          controllers.removeAt(index);
-                          updateOptions();
-                        });
-                      },
-                    ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: 4),
-            ElevatedButton(
-              onPressed: () => setState(() {
-                controllers.add(TextEditingController());
-                updateOptions();
-              }),
-              child: Text(AppLocalizations.of(context)!.protocolTemplateFieldsAddOptions),
+            OptionsListEditor(
+              options: options,
+              onChanged: (updated) => options = updated,
             ),
           ],
         );
@@ -133,6 +88,7 @@ class SingleSelectFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.options,
     required this.ownText,
     required this.value,
@@ -157,17 +113,21 @@ class SingleSelectFieldFillable extends FillableFieldWidget {
   @override
   Widget buildFieldWidget(BuildContext context, [Function(String)? onValueChange]) {
     combineOptionsWithValue();
+    final sortedOptions = [...options]
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
     return StatefulBuilder(
       builder: (context, setState) {
         final fieldContent = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ...options.map(
+            ...sortedOptions.map(
                   (option) => RadioListTile<String>(
                 value: option,
+                    // ignore: deprecated_member_use
                 groupValue: value,
                 title: Text(option),
+                    // ignore: deprecated_member_use
                 onChanged: (selected) {
                   setState(() {
                     value = selected!;
@@ -252,6 +212,7 @@ class SingleSelectFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
-import 'package:intl/intl.dart';
+import 'package:app/components/time/local_date_time.dart';
 
 import '../widgets/readable_field_widget.dart';
 
@@ -54,6 +54,7 @@ class DateFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     this.value = "",
   });
 
@@ -68,8 +69,6 @@ class DateFieldFillable extends FillableFieldWidget {
 
   @override
   Widget buildFieldWidget(BuildContext context, [Function(String)? onValueChange]) {
-    final DateFormat readableDateFormat = DateFormat('yyyy-MM-dd');
-
     final fieldContent = StatefulBuilder(
       builder: (context, setState) {
         return Column(
@@ -82,7 +81,7 @@ class DateFieldFillable extends FillableFieldWidget {
                   child: Text(
                     value.isEmpty
                         ? AppLocalizations.of(context)!.protocolFillableFieldDatePlaceholder
-                        : readableDateFormat.format(DateTime.parse(value)),
+                        : LocalDateTimeCodec.displayDate(value),
                     style: Theme.of(context).textTheme.bodyLarge,
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
@@ -93,16 +92,14 @@ class DateFieldFillable extends FillableFieldWidget {
                   onPressed: () async {
                     final selectedDate = await showDatePicker(
                       context: context,
-                      initialDate: value.isNotEmpty
-                          ? DateTime.parse(value)
-                          : DateTime.now(),
+                      initialDate: LocalDateTimeCodec.decodeDate(value) ?? DateTime.now(),
                       firstDate: DateTime(1900),
                       lastDate: DateTime(2100),
                     );
 
                     if (selectedDate != null) {
                       setState(() {
-                        value = selectedDate.toIso8601String().split('T').first;
+                        value = LocalDateTimeCodec.encodeDate(selectedDate);
                         onValueChange!(value);
                       });
                     }
@@ -130,6 +127,7 @@ class DateFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 
@@ -139,7 +137,7 @@ class DateFieldReadable extends ReadableFieldWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          value,
+          LocalDateTimeCodec.displayDate(value),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ],

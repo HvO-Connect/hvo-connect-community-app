@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
+import 'package:app/components/time/local_date_time.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 
 import '../widgets/readable_field_widget.dart';
@@ -53,6 +53,7 @@ class TimestampFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 
@@ -67,7 +68,6 @@ class TimestampFieldFillable extends FillableFieldWidget {
 
   @override
   Widget buildFieldWidget(BuildContext context, [Function(String)? onValueChange]) {
-    final DateFormat readableDateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     final fieldContent = StatefulBuilder(
       builder: (context, setState) {
@@ -82,7 +82,7 @@ class TimestampFieldFillable extends FillableFieldWidget {
                   child: Text(
                     value.isEmpty
                         ? AppLocalizations.of(context)!.protocolFillableFieldTimestampPlaceholder
-                        : readableDateFormat.format(DateTime.parse(value)),
+                        : LocalDateTimeCodec.displayDateTime(value, seconds: true),
                     style: Theme.of(context).textTheme.bodyLarge,
                     softWrap: true,
                     overflow: TextOverflow.ellipsis,
@@ -91,7 +91,7 @@ class TimestampFieldFillable extends FillableFieldWidget {
 
                 ElevatedButton(
                   onPressed: () {
-                    final now = DateTime.now().toIso8601String();
+                    final now = LocalDateTimeCodec.encodeDateTime(DateTime.now());
                     setState(() {
                       value = now;
                       onValueChange!(value);
@@ -120,12 +120,12 @@ class TimestampFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 
   @override
   Widget buildFieldWidget(BuildContext context) {
-    final DateFormat readableDateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     final fieldContent = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +137,7 @@ class TimestampFieldReadable extends ReadableFieldWidget {
               child: Text(
                 value.isEmpty
                     ? AppLocalizations.of(context)!.protocolFillableFieldTimestampPlaceholder
-                    : readableDateFormat.format(DateTime.parse(value)),
+                    : LocalDateTimeCodec.displayDateTime(value, seconds: true),
                 style: Theme.of(context).textTheme.bodyMedium,
                 softWrap: true,
                 overflow: TextOverflow.ellipsis,

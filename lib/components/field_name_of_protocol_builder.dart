@@ -1,5 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
+
+const Set<String> _forbiddenNameFieldTypes = {
+  'Signature',
+  'Address',
+  'AlarmAutofill',
+  'GlasgowComaScale',
+  'InjuryMap',
+  'Measurement',
+  'MeasurementTimeSeries',
+  'MultipleAidServices',
+  'MultipleCheckbox',
+  'MultipleHelperHours',
+  'MultipleUser',
+  'Odometer',
+  'Personaldata',
+  'StatusTimes',
+  'VehicleTrip',
+  'Ventilation',
+  'VascularAccess',
+  'BloodGas',
+};
 
 class NameFieldOfProtocolEditor extends StatefulWidget {
   final List<Map<String, dynamic>> categories;
@@ -53,9 +74,8 @@ class _NameFieldOfProtocolEditorState extends State<NameFieldOfProtocolEditor> {
           ReorderableListView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            onReorder: (oldIndex, newIndex) {
+            onReorderItem: (oldIndex, newIndex) {
               setState(() {
-                if (newIndex > oldIndex) newIndex--;
                 final item = _selectedFields.removeAt(oldIndex);
                 _selectedFields.insert(newIndex, item);
               });
@@ -123,10 +143,16 @@ List<Map<String, dynamic>> getAllMandatoryFieldsFromSchema(
     List<Map<String, dynamic>> categories,
     ) {
   final result = <Map<String, dynamic>>[];
+
   for (final cat in categories) {
     final elements = cat['Elements'] ?? [];
     for (final element in elements) {
-      if (element['Mandatory'] == true && element['Options'] == null) {
+      final type = element['Type']?.toString();
+      final isMandatory = element['Mandatory'] == true;
+      final hasNoOptions = element['Options'] == null;
+      final isAllowedType = !_forbiddenNameFieldTypes.contains(type);
+
+      if (isMandatory && hasNoOptions && isAllowedType) {
         result.add(Map<String, dynamic>.from(element));
       }
     }

@@ -23,18 +23,48 @@ class FieldTypeIcon {
         return Icon(Icons.access_time_outlined, color: Colors.blueGrey);
       case 'Date':
         return Icon(Icons.date_range_outlined, color: Colors.blueGrey);
+      case 'DateTime':
+        return Icon(Icons.event, color: Colors.blueGrey);
       case 'Timestamp':
         return Icon(Icons.timer, color: Colors.blueGrey);
-        /*
       case 'Signature':
         return Icon(Icons.approval, color: Colors.blueGrey);
-         */
+      case 'AlarmAutofill':
+        return Icon(Icons.auto_awesome, color: Colors.blueGrey);
       case 'Measurement':
         return Icon(Icons.science, color: Colors.blueGrey);
+      case 'MeasurementTimeSeries':
+        return Icon(Icons.show_chart, color: Colors.blueGrey);
       case 'YesNo':
         return Icon(Icons.check, color: Colors.blueGrey);
       case 'Checkbox':
         return Icon(Icons.check_box_outlined, color: Colors.blueGrey);
+      case 'MultipleCheckbox':
+        return Icon(Icons.library_add_check_outlined, color: Colors.blueGrey);
+      case 'Odometer':
+        return Icon(Icons.speed, color: Colors.blueGrey);
+      case 'VehicleTrip':
+        return Icon(Icons.route, color: Colors.blueGrey);
+        case 'MultipleAidServices':
+        return Icon(Icons.medical_services, color: Colors.blueGrey);
+      case 'MultipleHelperHours':
+        return Icon(Icons.volunteer_activism, color: Colors.blueGrey);
+      case 'InjuryMap':
+        return Icon(Icons.accessibility_new, color: Colors.blueGrey);
+      case 'VolumeIn':
+        return Icon(Icons.water_drop, color: Colors.blueGrey);
+      case 'VolumeOut':
+        return Icon(Icons.water_drop_outlined, color: Colors.blueGrey);
+      case 'StatusTimes':
+        return Icon(Icons.update, color: Colors.blueGrey);
+      case 'GlasgowComaScale':
+        return Icon(Icons.psychology, color: Colors.blueGrey);
+      case 'Ventilation':
+        return Icon(Icons.air, color: Colors.blueGrey);
+      case 'VascularAccess':
+        return Icon(Icons.vaccines, color: Colors.blueGrey);
+      case 'BloodGas':
+        return Icon(Icons.bloodtype, color: Colors.blueGrey);
       default:
         return Icon(Icons.help_outline, color: Colors.blueGrey);
     }

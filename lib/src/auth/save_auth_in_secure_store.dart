@@ -12,7 +12,6 @@ class SaveAuthInSecureStore {
         key: "expiresIn", value: auth.expiresIn.toString());
     await SecureStore.write(
         key: "refreshExpiresIn", value: auth.refreshExpiresIn.toString());
-    await SecureStore.write(key: "groupIds", value: jsonEncode(auth.groupIds));
     await SecureStore.write(key: "name", value: auth.name);
     await SecureStore.write(
         key: "preferred_username", value: auth.preferred_username);
@@ -30,7 +29,6 @@ class SaveAuthInSecureStore {
       expiresIn: int.parse(await SecureStore.read(key: "expiresIn") ?? ""),
       refreshExpiresIn: int.parse(
           await SecureStore.read(key: "refreshExpiresIn") ?? ""),
-      groupIds: (await SecureStore.read(key: "groupIds") ?? "").split(','),
       name: await SecureStore.read(key: "name") ?? "",
       preferred_username: await SecureStore.read(key: "preferred_username") ??
           "",

@@ -18,8 +18,8 @@ class CategoryFieldBuilder {
         protocolElements, templateElements, category);
   }
 
-  List<FillableFieldWidget> buildFields(Category category) {
+  List<FillableFieldWidget> buildFields(String templateId, String groupId, Category category) {
     return FieldFillableParser.parseFieldsFromDynamic(
-        protocolElements, templateElements, category);
+        templateId, groupId, protocolElements, templateElements, category);
   }
 }

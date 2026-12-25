@@ -1,7 +1,8 @@
 import 'dart:io' as io;
+import 'package:app/components/app_logger.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/http_request.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:universal_html/html.dart' as html;
@@ -11,9 +12,10 @@ class ProtocolDownloader {
 
   Future<void> openDownloadedFile(String filePath) async {
     final result = await OpenFilex.open(filePath);
+    AppLogger.d("PATH: $filePath");
     if (result.type == ResultType.done) {
     } else {
-      debugPrint("${result.message}");
+      AppLogger.e("Fehler beim Öffnen der Datei: ${result.message}");
     }
   }
 
@@ -45,17 +47,25 @@ class ProtocolDownloader {
         Uint8List fileBytes = response.bodyBytes;
         String fileName = '${AppLocalizations.of(context)!.downloadProtocolName}_$protocolId.pdf';
 
-        final blob = html.Blob([fileBytes]);
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        if (kIsWeb) {
+          final blob = html.Blob([fileBytes]);
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          if (io.Platform.isAndroid || io.Platform.isIOS) {
+            await saveFileTemporary(fileBytes, fileName);
+          } else {
+            throw Exception('Plattform nicht unterstützt');
+          }
+        }
       } else {
         throw Exception('Fehler beim Herunterladen: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint('$e');
+      AppLogger.e('$e');
       rethrow;
     }
   }

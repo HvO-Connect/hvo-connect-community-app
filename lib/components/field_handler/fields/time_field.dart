@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:app/components/app_time_picker.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
-import 'package:intl/intl.dart';
+import 'package:app/components/time/local_date_time.dart';
 import 'package:app/components/field_handler/widgets/readable_field_widget.dart';
 
 class TimeFieldTemplate extends TemplateField {
@@ -52,6 +53,7 @@ class TimeFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     this.value = "",
   });
 
@@ -64,18 +66,8 @@ class TimeFieldFillable extends FillableFieldWidget {
     };
   }
 
-  String parseTime(String value) {
-    if (value.contains('T')) {
-      return value;
-    } else {
-      final now = DateTime.now();
-      return '${now.toIso8601String().split('T').first}T$value';
-    }
-  }
-
   @override
   Widget buildFieldWidget(BuildContext context, [Function(String)? onValueChange]) {
-    final DateFormat readableDateFormat = DateFormat('HH:mm');
     return StatefulBuilder(
       builder: (context, setState) {
         final fieldContent = Column(
@@ -88,7 +80,7 @@ class TimeFieldFillable extends FillableFieldWidget {
                   child: Text(
                   value.isEmpty
                       ? AppLocalizations.of(context)!.protocolFillableFieldTimeNoSelection
-                      :  readableDateFormat.format(DateTime.parse(parseTime(value))),
+                      :  LocalDateTimeCodec.displayTime(value),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.normal,),
                     overflow: TextOverflow.ellipsis,
@@ -98,8 +90,8 @@ class TimeFieldFillable extends FillableFieldWidget {
                 const SizedBox(width: 6),
                 ElevatedButton(
                   onPressed: () async {
-                    final timeOfDay = await showTimePicker(
-                      context: context,
+                    final timeOfDay = await showAppTimePicker(
+                      context,
                       initialTime: TimeOfDay.now(),
                     );
 
@@ -111,11 +103,11 @@ class TimeFieldFillable extends FillableFieldWidget {
                         now.day,
                         timeOfDay.hour,
                         timeOfDay.minute,
-                      ).toIso8601String();
+                      );
 
                       setState(() {
-                        value = selectedTime;
-                        onValueChange!(selectedTime.split('T').last);
+                        value = LocalDateTimeCodec.encodeDateTime(selectedTime);
+                        onValueChange!(LocalDateTimeCodec.encodeTime(selectedTime));
                       });
                     }
                   },
@@ -143,21 +135,11 @@ class TimeFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 
-  String formatTime(String value) {
-    try {
-      if (value.isNotEmpty) {
-        DateTime dateTime = DateTime.parse("1970-01-01T$value");
-        DateFormat formatter = DateFormat('HH:mm');
-        return formatter.format(dateTime);
-      }
-      return "";
-    } catch (e) {
-      return "";
-    }
-  }
+  String formatTime(String value) => LocalDateTimeCodec.displayTime(value);
 
 
   @override

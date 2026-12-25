@@ -30,6 +30,8 @@ doc/api/
 # Env/Secrets
 .env
 .env*
+!.env.example
+web/env.js
 .envrc
 *.keystore
 **/key.properties

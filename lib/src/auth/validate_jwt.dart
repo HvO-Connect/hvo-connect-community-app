@@ -1,7 +1,7 @@
 import 'package:jose/jose.dart';
 
 class ValidateJwt {
-  static Future<bool> validateJwt(String accessToken, String certsUrl) async {
+  static Future<bool> validateJwt(String accessToken) async {
     try {
       var jwt = JsonWebToken.unverified(accessToken);
       var validation = jwt.claims.validate();
