@@ -72,7 +72,7 @@ Open **Settings** -> **Configure permissions**:
 1. Add a group, click it, choose **edit permissions** and add a role.
 2. Add yourself to the group with **edit user**.
 3. Add a **system-wide role**, for example `ADMIN`, add yourself to it and grant it all permissions.
-4. Remove all permissions from **Default_ApplicationRole**. Otherwise every new user can change groups and roles.
+4. **Required: remove all permissions from Default_ApplicationRole.** Every new user gets this role. As long as it has permissions, every user can make themselves an administrator.
 
 The information icon on this page explains the permissions.
 
