@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [2.1.1] - 2026-12-25
+## [2.1.2] - 2026-12-27
 
 This version needs the API of the same release. Update the API first.
 

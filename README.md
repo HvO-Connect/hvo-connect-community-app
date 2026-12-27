@@ -15,6 +15,8 @@ This repository contains the web app only. There is no mobile version in the com
 
 ## Quick start
 
+New here? [This guide](https://github.com/HvO-Connect/hvo-connect-community-api/blob/main/GETTING_STARTED.md) sets up Keycloak, the API and the app step by step.
+
 1. Set up the API and Keycloak. The client for the web app is described [below](#keycloak-client).
 2. Clone this repository and copy the example configuration:
 
