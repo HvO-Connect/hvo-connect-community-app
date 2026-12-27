@@ -81,7 +81,7 @@ The information icon on this page explains the permissions.
 ### Sharing protocols
 
 The API can create links that open a protocol without a login. This needs a separate share service that is not part of the
-community edition. Sharing is off by default, and the app then shows no share button. Leave `PROTOCOL_SHARING_ENABLED=false` in the API.
+community edition. Sharing is off by default, and the app then shows no share button. Leave `ProtocolSharing__Enabled=false` in the API.
 
 ### HTTPS
 
