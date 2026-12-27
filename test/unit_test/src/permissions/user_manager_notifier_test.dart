@@ -24,7 +24,7 @@ class UserManager with ChangeNotifier {
       final authData = await _fakeSecureStore.getSavedAuth();
       final groupsString = authData['groups'] as String?;
       if (groupsString == null || groupsString.isEmpty) {
-        debugPrint("No groups found");
+        print("No groups found");
         return;
       }
       final List<String> userGroupIds =
@@ -66,7 +66,7 @@ class UserManager with ChangeNotifier {
       },);
       notifyListeners();
     } catch (e) {
-      debugPrint("Nothing found: $e");
+      print("Nothing found: $e");
     }
   }
 
@@ -104,7 +104,6 @@ class FakeHttpRequest {
 
   Future<Response> sendRequest({required HttpMethod method, required String endpoint}) async {
     final parts = endpoint.split('/');
-    // parts[0] leer, parts[1] == group, parts[2] == groupId, parts[3] == roles
     final groupId = parts[2];
     final body = responses[groupId] ?? '[]';
     return Response(body: body);
@@ -133,8 +132,6 @@ void main() {
 
       expect(userManager.hasPermission(Permission.readProtocols), isTrue);
       expect(userManager.hasPermission(Permission.writeProtocols), isTrue);
-      //expect(userManager.hasPermission(Permission.writeGroupProtocols), isTrue);
-      //expect(userManager.hasPermission(Permission.readGroupProtocols), isTrue);
       expect(userManager.hasPermission(Permission.fullAccessProtocols), isTrue);
 
       expect(userManager.hasPermission(Permission.manageGroup), isFalse);

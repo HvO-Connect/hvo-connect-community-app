@@ -1,6 +1,7 @@
+import 'package:app/pages/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/notifier/user_manager_notifier.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:app/src/role-checker/permission_table.dart';
 
@@ -17,7 +18,7 @@ class RoleWidget extends StatelessWidget {
     required this.requiredPermission,
     this.allPermissionsRequired = true,
     required this.child,
-    this.blockContent = false, //true if you want to block single elements
+    this.blockContent = false,
     this.fallback,
     this.onlyApplicationPermissions = false,
   });
@@ -59,7 +60,7 @@ class RoleWidget extends StatelessWidget {
       return Center(
         child: Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          elevation: 4,
+          elevation: 2,
           color: Colors.red.shade50,
           margin: const EdgeInsets.symmetric(horizontal: 24),
           child: Padding(
@@ -83,6 +84,9 @@ class RoleWidget extends StatelessWidget {
                   onPressed: () {
                     if (Navigator.canPop(context)) {
                       Navigator.pop(context);
+                    } else {
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => const HomePage()), (route) => false,);
                     }
                   },
                   icon: const Icon(Icons.arrow_back),

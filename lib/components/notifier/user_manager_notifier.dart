@@ -1,19 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:app/components/app_logger.dart';
 import 'package:collection/collection.dart';
 import 'package:app/src/role-checker/user_data.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:app/src/role-checker/permission_table.dart';
 import 'package:app/components/http_request.dart';
 import 'package:app/src/db/database_service.dart';
 import 'package:app/src/secure_store.dart';
+import 'package:flutter/foundation.dart';
+import '../../src/e2ee/e2ee_startup_coordinator.dart';
 
 class UserManager with ChangeNotifier {
   static final UserManager _instance = UserManager._internal();
   factory UserManager() => _instance;
 
   UserManager._internal() {
-    fetchAndSetUserData();
+    loadPermissionsFromCache();
     startPeriodicCheck();
   }
 
@@ -23,6 +25,9 @@ class UserManager with ChangeNotifier {
 
   Timer? _timer;
   UserData? get currentUser => _currentUser;
+
+  Object? _lastFetchError;
+  Object? get lastFetchError => _lastFetchError;
   final databaseService = DatabaseService();
 
   List<dynamic> parsePermissions(dynamic decoded) {
@@ -37,7 +42,7 @@ class UserManager with ChangeNotifier {
 
   void startPeriodicCheck() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(minutes: 3), (_) async {
+    _timer = Timer.periodic(const Duration(minutes: 10), (_) async {
       await fetchAndSetUserData();
     });
   }
@@ -90,12 +95,29 @@ class UserManager with ChangeNotifier {
     }
   }
 
+  Future<bool> canFetch() async {
+    final all = await SecureStore.readAll();
+
+    if (kIsWeb) {
+      final access = all?['accessToken'];
+      return access != null && access.isNotEmpty;
+    } else {
+      final oidc = all?['oidc_credential'];
+      return oidc != null && oidc.isNotEmpty;
+    }
+  }
+
   Future<void> fetchAndSetUserData() async {
+    _lastFetchError = null;
     try {
       await loadPermissionsFromCache();
+      if (!await canFetch()) return;
+      await E2EEStartupCoordinator.instance.ensureReady();
+
       final authData =  await _apiService.sendRequest(
         method: HttpMethod.GET,
         endpoint: '/user/groups',
+        fastFailIfOffline: true
       );
       final groupsString = jsonDecode(authData.body);
       await SecureStore.write(key: "groupIds", value: jsonEncode(groupsString));
@@ -103,10 +125,11 @@ class UserManager with ChangeNotifier {
       final groupPermissionsMap = <String, Set<Permission>>{};
       final globalPermissionSet = <Permission>{};
 
-      if (groupsString == [] || groupsString.isEmpty) {
+      if (groupsString.isEmpty) {
         final globalResponse = await _apiService.sendRequest(
           method: HttpMethod.GET,
           endpoint: '/user/permissions',
+            fastFailIfOffline: true
         );
         final dynamic decodedGlobalResponse = jsonDecode(globalResponse.body);
         final List<dynamic> globalPermissionsList = parsePermissions(decodedGlobalResponse);
@@ -124,6 +147,7 @@ class UserManager with ChangeNotifier {
           final userSpecificResponse = await _apiService.sendRequest(
             method: HttpMethod.GET,
             endpoint: '/user/permissions/${group['id']}',
+              fastFailIfOffline: true
           );
           final dynamic decodedUserSpecificResponse = jsonDecode(userSpecificResponse.body);
 
@@ -141,6 +165,7 @@ class UserManager with ChangeNotifier {
         final globalResponse = await _apiService.sendRequest(
           method: HttpMethod.GET,
           endpoint: '/user/permissions',
+            fastFailIfOffline: true
         );
         final dynamic decodedGlobalResponse = jsonDecode(globalResponse.body);
         final List<dynamic> globalPermissionsList = parsePermissions(decodedGlobalResponse);
@@ -182,7 +207,9 @@ class UserManager with ChangeNotifier {
       }
 
     } catch (e) {
+      _lastFetchError = e;
       notifyListeners();
+      AppLogger.e("Nothing found or no Internet: $e");
     }
   }
 

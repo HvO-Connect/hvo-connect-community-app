@@ -1,10 +1,13 @@
+import 'package:app/components/role_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:app/src/role-checker/permission_table.dart';
 import 'package:app/src/role-checker/role.dart';
 import 'package:app/components/permissions_and_groups.dart';
 import 'package:app/components/notification_bar.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/role_permission_selection_table.dart';
+
+import '../../components/base_confirmation_dialog.dart';
 
 class RoleSelectionTable extends StatefulWidget {
   final String groupId;
@@ -70,7 +73,12 @@ class _RoleSelectionTableState extends State<RoleSelectionTable> {
             return RoleCard(
               role: role,
               groupId: widget.groupId,
-              permissionAndGroupHandler: permissionAndGroupHandler
+              permissionAndGroupHandler: permissionAndGroupHandler,
+              onDeleted: () {
+                setState(() {
+                  roles.removeWhere((r) => r.id == role.id);
+                });
+              },
             );
           }).toList(),
         ),
@@ -105,11 +113,13 @@ class RoleCard extends StatefulWidget {
   final Role role;
   final String groupId;
   final PermissionAndGroupHandler permissionAndGroupHandler;
+  final VoidCallback onDeleted;
 
   const RoleCard({super.key,
     required this.role,
     required this.groupId,
     required this.permissionAndGroupHandler,
+    required this.onDeleted,
   });
 
   @override
@@ -168,7 +178,49 @@ class _RoleCardState extends State<RoleCard> {
   Widget build(BuildContext context) {
     return Card(
       child: ExpansionTile(
-        title: Text(widget.role.name),
+        title: Row(
+          children: [
+            Expanded(child: Text(widget.role.name)),
+            RoleWidget(requiredPermission: [Permission.deleteRole],
+              blockContent: true,
+              allPermissionsRequired: true,
+              child: IconButton(
+                icon: const Icon(Icons.delete, color: Colors.deepOrangeAccent),
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(24, 24),
+                  padding: const EdgeInsets.only(right: 12),
+                ),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (_) => BaseConfirmationDialog(
+                      title: AppLocalizations.of(context)!.deleteRoleFromGroupTitle,
+                      content: AppLocalizations.of(context)!.deleteRoleFromGroupContent,
+                      confirmText: AppLocalizations.of(context)!.yesOption,
+                      cancelText: AppLocalizations.of(context)!.cancel,
+                      onConfirm: () async {
+                        final success = await widget.permissionAndGroupHandler
+                            .removeRoleFromGroup(context, widget.groupId, widget.role.id);
+                        Navigator.of(context).pop();
+                        if (success) {
+                          widget.onDeleted();
+                        } else {
+                          ErrorNotification(
+                            AppLocalizations.of(context)!.deleteRoleFromGroupError,
+                            Icons.error_outline,
+                          ).show(context);
+                        }
+                      },
+                      onCancel: () => Navigator.of(context).pop(),
+                    ),
+                  );
+                },
+              ),
+
+            ),
+          ],
+        ),
         children: [
           RolePermissionSelectionTable(
             rolePermissions: rolePermissions,

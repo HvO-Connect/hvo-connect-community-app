@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+    <title>OIDC HiOrg Setup Callback</title>
+    <script>
+        (function () {
+          const AUTH_DESTINATION_KEY = "openidconnect_auth_destination_url";
+          const AUTH_RESPONSE_KEY    = "openidconnect_auth_response_info";
+          const ORIGIN = window.location.origin;
+
+          function safeDestUrl() {
+            const raw = sessionStorage.getItem(AUTH_DESTINATION_KEY) || "/";
+            sessionStorage.removeItem(AUTH_DESTINATION_KEY);
+            try {
+              const u = new URL(raw, ORIGIN);
+              if (u.origin !== ORIGIN) return new URL("/", ORIGIN);
+              return u;
+            } catch (_) {
+              return new URL("/", ORIGIN);
+            }
+          }
+
+          const href = window.location.href;
+          const url  = new URL(href);
+          const qp   = url.searchParams;
+          const hashParams = new URLSearchParams((url.hash || "").replace(/^#/, ""));
+
+          const hasCode        = qp.get("code");
+          const hasAccessToken = qp.get("access_token") || hashParams.get("access_token");
+          const hasError       = qp.get("error") || hashParams.get("error");
+
+          if (window.opener && window.opener !== window) {
+            try { window.opener.postMessage(href, ORIGIN); } catch (_) {}
+            window.close();
+            return;
+          }
+
+          const out = safeDestUrl();
+
+          if (hasError || (!hasCode && !hasAccessToken)) {
+            sessionStorage.removeItem(AUTH_RESPONSE_KEY);
+            out.searchParams.set("hiorgSetupFailed", "1");
+            window.location.replace(out.toString());
+            return;
+          }
+
+          sessionStorage.setItem(AUTH_RESPONSE_KEY, href);
+          out.searchParams.set("hiorgSetup", "1");
+          window.location.replace(out.toString());
+    })();
+    </script>
+</head>
+<body></body>
+</html>

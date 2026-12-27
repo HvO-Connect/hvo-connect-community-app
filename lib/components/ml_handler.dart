@@ -44,8 +44,7 @@ class OpenCVBridge {
     return Uint8List.fromList(img.encodeJpg(resized, quality: 90));
   }
 
-  /// Ruft die komplette native Bild-Pipeline auf und bekommt für jedes Feld
-  /// das Bild‐Crop und die erkannten Ziffern zurück.
+  // Runs the native recognition and returns image and digits of each field.
   static Future<List<FieldResult>> runFullPipeline(Uint8List imageBytes) async {
     final raw = await _pipeline.invokeMethod<String>(
       'processImage',
@@ -56,9 +55,6 @@ class OpenCVBridge {
     }
 
     final List<dynamic> list = json.decode(raw) as List<dynamic>;
-
-    //final map = Map<String, dynamic>.from(raw!);
-    //final List<dynamic> fieldList = map['fields'];
 
     return list
         .cast<Map<String, dynamic>>()

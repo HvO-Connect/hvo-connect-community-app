@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:app/components/dialog_helper.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:app/components/local_db_deleter.dart';
 import 'package:app/components/notification_bar.dart';
+import 'package:app/components/orange_info_banner.dart';
 import 'package:app/components/role_widget.dart';
 import 'package:app/components/template_settings.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/http_request.dart';
 import 'package:app/pages/create_protocol_templates/edit_protocol_template_category.dart';
 import 'package:app/src/db/database_service.dart';
@@ -16,6 +18,8 @@ import 'package:app/components/saver/protocol_template_creation_related/backend_
 import 'package:app/components/base_dialog.dart';
 import 'package:app/components/field_name_of_protocol_builder.dart';
 import 'package:app/src/role-checker/permission_table.dart';
+import 'package:app/components/category_handler/condition_editor_model.dart';
+import 'package:app/components/field_handler/widgets/condition_editor.dart';
 
 class EditProtocolTemplatesPage extends StatefulWidget {
   final String templateId;
@@ -44,7 +48,17 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
   List<String> nameFieldOfProtocol = [];
   late String language;
   late bool approvalProcess;
+  bool allowSharing = false;
   bool isLoading = false;
+
+  bool isPredefined = false;
+  bool editInExpertMode = true;
+  Map<String, dynamic>? predefinedRef;
+  // Conversion warnings that are still open.
+  List<ConversionWarning> conversionWarnings = const [];
+
+  bool get isLockedToSimpleMode => isPredefined && !editInExpertMode;
+  bool? get expertModeForRequest => isPredefined ? editInExpertMode : null;
 
   @override
   void initState() {
@@ -61,6 +75,160 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
     super.dispose();
   }
 
+  bool _validateAtLeastOneGroupSelected() {
+    if (groupIds.isNotEmpty) return true;
+
+    ErrorNotification(
+      AppLocalizations.of(context)!.templateMustHaveAtLeastOneGroup,
+      Icons.error_outline,
+    ).show(context);
+
+    return false;
+  }
+
+  Future<void> _persistTemplate({bool showDialogPopup = true}) async {
+    _dropNameFieldsWithoutField();
+    await executeWriteOperations(
+      context: context,
+      firstFunction: () => backendSaver.updateTemplateOnBackend(
+          context: context,
+          templateId: templateId,
+          name: nameController.text,
+          description: descriptionController.text,
+          categories: categories,
+          groupIds: groupIds,
+          actions: actions,
+          nameFieldOfProtocol: nameFieldOfProtocol,
+          language: language,
+          approvalProcess: approvalProcess,
+          allowSharing: allowSharing,
+          editInExpertMode: expertModeForRequest,
+          isPredefined: isPredefined ? true : null,
+          predefined: isPredefined ? predefinedRef : null),
+      secondFunction: () => localSaver.updateTemplateLocally(
+          templateId: templateId,
+          name: nameController.text,
+          description: descriptionController.text,
+          groupIds: groupIds,
+          categories: categories,
+          nameFieldOfProtocol: nameFieldOfProtocol,
+          language: language,
+          approvalProcess: approvalProcess,
+          allowSharing: allowSharing,
+          editInExpertMode: expertModeForRequest),
+      title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
+      showDialogPopup: showDialogPopup,
+      errorMessage: AppLocalizations.of(context)!.settingsSaveError,
+    );
+    await _refreshConversionWarnings();
+  }
+
+  void _dropNameFieldsWithoutField() {
+    final existingFieldIds = {
+      for (final category in categories)
+        for (final element in (category['Elements'] as List? ?? const []))
+          if (element is Map && element['ID'] != null) element['ID'].toString(),
+    };
+    nameFieldOfProtocol.removeWhere((id) => !existingFieldIds.contains(id));
+  }
+
+  // Reloads the open conversion warnings after saving.
+  Future<void> _refreshConversionWarnings() async {
+    if (conversionWarnings.isEmpty) return;
+    try {
+      final coll = await DatabaseService().collection;
+      final box = await coll.openSmartMapBox('protocol_templates');
+      final template = await box.get(templateId);
+      if (!mounted) return;
+      setState(() {
+        conversionWarnings = openConversionWarnings(template?['ConversionWarnings'], categories);
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _markConversionWarningsDone(Set<ConversionWarning> done) async {
+    await localSaver.removeConversionWarningsLocally(templateId, done);
+    if (!mounted) return;
+    await _persistTemplate(showDialogPopup: true);
+  }
+
+  Future<void> _activateExpertMode() async {
+    final confirm = await showUnfocusingDialog<bool>(
+      context: context,
+      builder: (context) => BaseConfirmationDialog(
+        title: AppLocalizations.of(context)!.expertModeWarningTitle,
+        content: AppLocalizations.of(context)!.expertModeWarningContent,
+        confirmText: AppLocalizations.of(context)!.confirm,
+        cancelText: AppLocalizations.of(context)!.cancel,
+        onConfirm: () => Navigator.pop(context, true),
+        onCancel: () => Navigator.pop(context, false),
+      ),
+    );
+
+    if (confirm != true) return;
+
+    setState(() {
+      editInExpertMode = true;
+    });
+    await _persistTemplate(showDialogPopup: true);
+  }
+
+  Future<void> _deactivateExpertMode() async {
+    setState(() {
+      editInExpertMode = false;
+    });
+    await _persistTemplate(showDialogPopup: true);
+  }
+
+  Future<void> _openCategory(int index, Map<String, dynamic> category) async {
+    if (isLockedToSimpleMode) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EditProtocolTemplateCategoryPage(
+            templateId: templateId,
+            category: category,
+            nameFieldOfProtocol: nameFieldOfProtocol,
+            language: language,
+            approvalProcess: approvalProcess,
+            index: index,
+            editInExpertModeForRequest: expertModeForRequest,
+            readOnly: true,
+          ),
+        ),
+      );
+      return;
+    }
+    editOrCreateCategory(context, index);
+  }
+
+  Widget _buildCategoryCard(int index, Map<String, dynamic> category) {
+    return Card(
+      key: ValueKey(index),
+      child: ListTile(
+        title: Text(category['Name'] ?? ''),
+        subtitle: Text('${AppLocalizations.of(context)!.fieldCount}: ${category['Elements']?.length ?? 0}'),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.edit, color: Colors.blueGrey),
+              onPressed: isLockedToSimpleMode ? null : () {
+                editOrCreateCategory(context, index);
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.deepOrangeAccent),
+              onPressed: isLockedToSimpleMode ? null : () async {
+                await deleteCategory(index);
+              },
+            ),
+          ],
+        ),
+        onTap: () => _openCategory(index, category),
+      ),
+    );
+  }
 
   Future<void> loadCategories(String templateId) async {
     setState(() {
@@ -84,6 +252,13 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
           nameFieldOfProtocol = List<String>.from(template['NameFieldOfProtocol'] ?? []);
           language = template['Language'] ?? 'en';
           approvalProcess = template['ApprovalProcess'] ?? false;
+          allowSharing = template['AllowSharing'] == true;
+          isPredefined = template['IsPredefined'] == true;
+          editInExpertMode = isPredefined ? (template['EditInExpertMode'] == true) : true;
+          predefinedRef = template['Predefined'] is Map
+              ? Map<String, dynamic>.from(template['Predefined'])
+              : null;
+          conversionWarnings = openConversionWarnings(template['ConversionWarnings'], categories);
         });
 
       }
@@ -106,28 +281,7 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
         categories.add(newCategory);
       });
 
-      await executeWriteOperations(
-        context: context,
-        firstFunction: () => backendSaver.updateTemplateOnBackend(
-            context: context,
-            templateId: templateId,
-            name: nameController.text,
-            description: descriptionController.text,
-            categories: categories,
-            groupIds: groupIds,
-            actions: actions,
-            nameFieldOfProtocol: nameFieldOfProtocol, language: language, approvalProcess: approvalProcess),
-        secondFunction: () => localSaver.updateTemplateLocally(
-            templateId: templateId,
-            name: nameController.text,
-            description: descriptionController.text,
-            groupIds: groupIds,
-            categories: categories,
-            nameFieldOfProtocol: nameFieldOfProtocol, language: language, approvalProcess: approvalProcess),
-        title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-        showDialogPopup: false,
-          errorMessage: AppLocalizations.of(context)!.settingsSaveError
-      );
+      await _persistTemplate(showDialogPopup: false);
 
       final updatedCategory = await Navigator.push<Map<String, dynamic>>(
         context,
@@ -139,6 +293,13 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
             language: language,
             approvalProcess: approvalProcess,
             index: categories.length - 1,
+            editInExpertModeForRequest: expertModeForRequest,
+            onCategoryDuplicated: (copiedCategory) async {
+              setState(() {
+                categories.add(copiedCategory);
+              });
+              await _persistTemplate(showDialogPopup: true);
+            },
           ),
         ),
       );
@@ -148,28 +309,7 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
         setState(() {
           categories[categories.length - 1] = updatedCategory;
         });
-        await executeWriteOperations(
-          context: context,
-          firstFunction: () => backendSaver.updateTemplateOnBackend(
-              context: context,
-              templateId: templateId,
-              name: nameController.text,
-              description: descriptionController.text,
-              categories: categories,
-              groupIds: groupIds,
-              actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-              language: language, approvalProcess: approvalProcess),
-          secondFunction: () => localSaver.updateTemplateLocally(
-              templateId: templateId,
-              name: nameController.text,
-              description: descriptionController.text,
-              groupIds: groupIds,
-              categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-              language: language, approvalProcess: approvalProcess),
-          title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-          showDialogPopup: true,
-            errorMessage: AppLocalizations.of(context)!.settingsSaveError
-        );
+        await _persistTemplate(showDialogPopup: true);
       }
     } else {
       final category = categories[index];
@@ -183,6 +323,13 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
             language: language,
             approvalProcess: approvalProcess,
             index: index,
+            editInExpertModeForRequest: expertModeForRequest,
+            onCategoryDuplicated: (copiedCategory) async {
+              setState(() {
+                categories.add(copiedCategory);
+              });
+              await _persistTemplate(showDialogPopup: true);
+            },
           ),
         ),
       );
@@ -192,39 +339,29 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
         setState(() {
           categories[index] = updatedCategory;
         });
-        await executeWriteOperations(
-          context: context,
-          firstFunction: () => backendSaver.updateTemplateOnBackend(
-              context: context,
-              templateId: templateId,
-              name: nameController.text,
-              description: descriptionController.text,
-              categories: categories,
-              groupIds: groupIds,
-              actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-              language: language, approvalProcess: approvalProcess),
-          secondFunction: () => localSaver.updateTemplateLocally(
-              templateId: templateId,
-              name: nameController.text,
-              description: descriptionController.text,
-              groupIds: groupIds,
-              categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-              language: language, approvalProcess: approvalProcess),
-          title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-          showDialogPopup: true,
-            errorMessage: AppLocalizations.of(context)!.settingsSaveError
-        );
+        await _persistTemplate(showDialogPopup: true);
       }
     }
   }
 
+  // Conditions on fields of a removed category are removed too.
   Future<void> deleteCategory(int index) async {
+    final removedFieldIds = {
+      for (final element in (categories[index]['Elements'] as List? ?? const []))
+        if (element is Map && element['ID'] != null) element['ID'].toString(),
+    };
+    final remaining = [...categories]..removeAt(index);
+    final usages = TemplateConditionIndex(remaining.map(EditorCategory.fromJson).toList()).usagesOf(removedFieldIds);
+
     final confirm = await showUnfocusingDialog<bool>(
       context: context,
       builder: (context) =>
           BaseConfirmationDialog(
             title: AppLocalizations.of(context)!.deleteCategoryTitle,
-            content: AppLocalizations.of(context)!.deleteCategoryContent,
+            content: [
+              AppLocalizations.of(context)!.deleteCategoryContent,
+              if (usages > 0) AppLocalizations.of(context)!.conditionsUsedWarning(usages),
+            ].join('\n\n'),
             confirmText: AppLocalizations.of(context)!.confirm,
             cancelText: AppLocalizations.of(context)!.cancel,
             onConfirm: () => Navigator.pop(context, true),
@@ -234,61 +371,79 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
     if (confirm == true) {
       setState(() {
         categories.removeAt(index);
+        removeConditionsOnFields(categories, removedFieldIds);
+        nameFieldOfProtocol.removeWhere(removedFieldIds.contains);
       });
-      await executeWriteOperations(
-        context: context,
-        firstFunction: () => backendSaver.updateTemplateOnBackend(
-            context: context,
-            templateId: templateId,
-            name: nameController.text,
-            description: descriptionController.text,
-            categories: categories,
-            groupIds: groupIds,
-            actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-            language: language, approvalProcess: approvalProcess),
-        secondFunction: () => localSaver.updateTemplateLocally(
-            templateId: templateId,
-            name: nameController.text,
-            description: descriptionController.text,
-            groupIds: groupIds,
-            categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-            language: language, approvalProcess: approvalProcess),
-        title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-        showDialogPopup: true,
-          errorMessage: AppLocalizations.of(context)!.settingsSaveError
-      );
+      await _persistTemplate(showDialogPopup: true);
     }
   }
 
   void showReminderBanner(BuildContext ctx) {
     final messenger = ScaffoldMessenger.of(ctx);
 
+    final bgColor = Colors.orange.shade50;
+    final accentColor = Colors.orange.shade800;
+    final borderColor = Colors.orange.shade200;
+
     messenger.hideCurrentMaterialBanner();
 
     messenger.showMaterialBanner(
       MaterialBanner(
-        backgroundColor: Colors.orange.withOpacity(0.1),
-        leading: Icon(Icons.info_outline, color: Colors.orange),
+        backgroundColor: bgColor,
+        elevation: 0,
+        dividerColor: Colors.transparent,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+        leadingPadding: const EdgeInsets.only(right: 12),
+        forceActionsBelow: false,
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: accentColor.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+            border: Border.all(color: borderColor),
+          ),
+          child: Icon(
+            Icons.info_outline_rounded,
+            color: accentColor,
+            size: 20,
+          ),
+        ),
         content: Text(
           AppLocalizations.of(ctx)!.templateSettingsReminder,
-          style: TextStyle(
-            color: Colors.orange[800],
-            fontWeight: FontWeight.bold,
+          style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+            color: accentColor,
+            fontWeight: FontWeight.w600,
           ),
         ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: accentColor,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(color: borderColor),
+              ),
+            ),
             onPressed: () {
               messenger.hideCurrentMaterialBanner();
               hideBannerTimer?.cancel();
             },
-            child: Icon(Icons.close, color: Colors.orange),
+            child: const Icon(Icons.close_rounded, size: 18),
           ),
         ],
       ),
     );
+
     hideBannerTimer?.cancel();
-    hideBannerTimer = Timer(const Duration(seconds: 6), () {
+    hideBannerTimer = Timer(const Duration(seconds: 3), () {
       messenger.hideCurrentMaterialBanner();
     });
   }
@@ -305,12 +460,25 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
         requiredPermission: [Permission.writeTemplates],
         blockContent: false,
         child: Scaffold(
-          resizeToAvoidBottomInset: false,
+          resizeToAvoidBottomInset: !kIsWeb,
         appBar: AppBar(
           title: Text(
             AppLocalizations.of(context)!.createProtocolTemplatePageTitle,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
+          actions: [
+            if (conversionWarnings.isNotEmpty)
+              ConversionWarningsButton(
+                warnings: conversionWarnings,
+                index: TemplateConditionIndex(categories.map(EditorCategory.fromJson).toList()),
+                onDone: _markConversionWarningsDone,
+              ),
+            IconButton(
+              icon: const Icon(Icons.rule),
+              tooltip: AppLocalizations.of(context)!.conditionsOverview,
+              onPressed: () => showConditionsOverview(context, categories),
+            ),
+          ],
         ),
         body: RefreshIndicator(
           onRefresh: () async => loadCategories(templateId),
@@ -325,7 +493,7 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     ElevatedButton(
-                      onPressed: () async {
+                      onPressed: isLockedToSimpleMode ? null : () async {
                         showUnfocusingDialog(
                           context: context,
                           builder: (ctx) {
@@ -342,28 +510,7 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
                               ),
                               enableSearch: false,
                               onSave: () async {
-                                await executeWriteOperations(
-                                    context: context,
-                                    firstFunction: () => backendSaver.updateTemplateOnBackend(
-                                        context: context,
-                                        templateId: templateId,
-                                        name: nameController.text,
-                                        description: descriptionController.text,
-                                        categories: categories,
-                                        groupIds: groupIds,
-                                        actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-                                        language: language, approvalProcess: approvalProcess),
-                                    secondFunction: () => localSaver.updateTemplateLocally(
-                                        templateId: templateId,
-                                        name: nameController.text,
-                                        description: descriptionController.text,
-                                        groupIds: groupIds,
-                                        categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-                                        language: language, approvalProcess: approvalProcess),
-                                    title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-                                    showDialogPopup: true,
-                                    errorMessage: AppLocalizations.of(context)!.settingsSaveError
-                                );
+                                await _persistTemplate(showDialogPopup: true);
                                 setState(() {});
                                 Navigator.pop(context);
                               },
@@ -374,164 +521,156 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
                       },
                       child: Text(AppLocalizations.of(context)!.defineProtocolNameButton),
                     ),
-                    ElevatedButton(
-                      onPressed: () {
+                    IconButton(
+                      onPressed: isLockedToSimpleMode ? null : () {
                         editOrCreateCategory(context);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           FocusScope.of(context).unfocus();
                         });
                       },
-                      child: Text(AppLocalizations.of(context)!.addCategoryButton),
+                      icon: const Icon(Icons.add),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.blueGrey,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.protocolTemplateNameLabel,
-                    border: const OutlineInputBorder(),
+                if (isPredefined) ...[
+                  const SizedBox(height: 8),
+                  OrangeInfoBanner(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.bookmark_outline, size: 18, color: Colors.orange.shade700),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  predefinedRef?['Version'] != null
+                                      ? AppLocalizations.of(context)!.predefinedTemplateBadgeShort(
+                                          '${predefinedRef!['Version']}',
+                                        )
+                                      : AppLocalizations.of(context)!.predefinedTemplateGenericBadge,
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.orange.shade700,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.expertModeLabel,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Colors.orange.shade700,
+                              ),
+                            ),
+                            Switch(
+                              value: editInExpertMode,
+                              activeThumbColor: Colors.orange.shade700,
+                              onChanged: (value) async {
+                                if (value) {
+                                  await _activateExpertMode();
+                                } else {
+                                  await _deactivateExpertMode();
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  textInputAction: TextInputAction.done,
-                  onEditingComplete: () async {
-                    await executeWriteOperations(
-                      context: context,
-                      firstFunction: () => backendSaver.updateTemplateOnBackend(
-                          context: context,
-                          templateId: templateId,
-                          name: nameController.text,
-                          description: descriptionController.text,
-                          categories: categories,
-                          groupIds: groupIds,
-                          actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-                          language: language, approvalProcess: approvalProcess),
-                      secondFunction: () => localSaver.updateTemplateLocally(
-                          templateId: templateId,
-                          name: nameController.text,
-                          description: descriptionController.text,
-                          groupIds: groupIds,
-                          categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-                          language: language, approvalProcess: approvalProcess),
-                      title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-                      showDialogPopup: true,
-                        errorMessage: AppLocalizations.of(context)!.settingsSaveError
-                    );
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      FocusScope.of(context).unfocus();
-                    });
-                  },
+                ],
+                const SizedBox(height: 6),
+                ExpansionTile(
+                  leading: Icon(Icons.drive_file_rename_outline_rounded, color: Theme.of(context).colorScheme.primary),
+                  title: Text(AppLocalizations.of(context)!.protocolTemplateNameAndDescription,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 20,
+                  ),),
+                  initiallyExpanded: nameController.text.trim().isEmpty,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.protocolTemplateNameLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                      textInputAction: TextInputAction.done,
+                      onEditingComplete: () async {
+                        await _persistTemplate(showDialogPopup: true);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          FocusScope.of(context).unfocus();
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: descriptionController,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.protocolTemplateDescriptionLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                      textInputAction: TextInputAction.done,
+                      maxLines: 3,
+                      onEditingComplete: () async {
+                        await _persistTemplate(showDialogPopup: true);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          FocusScope.of(context).unfocus();
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 32),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: descriptionController,
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.protocolTemplateDescriptionLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                  textInputAction: TextInputAction.done,
-                  maxLines: 3,
-                  onEditingComplete: () async {
-                    await executeWriteOperations(
-                      context: context,
-                      firstFunction: () => backendSaver.updateTemplateOnBackend(
-                          context: context,
-                          templateId: templateId,
-                          name: nameController.text,
-                          description: descriptionController.text,
-                          categories: categories,
-                          groupIds: groupIds,
-                          actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-                          language: language, approvalProcess: approvalProcess),
-                      secondFunction: () => localSaver.updateTemplateLocally(
-                          templateId: templateId,
-                          name: nameController.text,
-                          description: descriptionController.text,
-                          groupIds: groupIds,
-                          categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-                          language: language, approvalProcess: approvalProcess),
-                      title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-                      showDialogPopup: true,
-                        errorMessage: AppLocalizations.of(context)!.settingsSaveError
-                    );
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      FocusScope.of(context).unfocus();
-                    });
-                  },
-                ),
-                const SizedBox(height: 32),
-                //Kategorien
+
                 Text(
                   AppLocalizations.of(context)!.protocolTemplateCategories,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 Expanded(
-                  child: ReorderableListView(
-                    onReorder: (oldIndex, newIndex) async {
-                      setState(() {
-                        if (newIndex > oldIndex) newIndex--;
-                        final item = categories.removeAt(oldIndex);
-                        categories.insert(newIndex, item);
-                      });
-                      await executeWriteOperations(
-                        context: context,
-                        firstFunction: () => backendSaver.updateTemplateOnBackend(
-                            context: context,
-                            templateId: templateId,
-                            name: nameController.text,
-                            description: descriptionController.text,
-                            categories: categories,
-                            groupIds: groupIds,
-                            actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-                            language: language, approvalProcess: approvalProcess),
-                        secondFunction: () => localSaver.updateTemplateLocally(
-                            templateId: templateId,
-                            name: nameController.text,
-                            groupIds: groupIds,
-                            description: descriptionController.text,
-                            categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-                            language: language, approvalProcess: approvalProcess),
-                        title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-                        showDialogPopup: true,
-                          errorMessage: AppLocalizations.of(context)!.settingsSaveError
-                      );
-                    },
-                    children: categories.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final category = entry.value;
-
-                      return Card(
-                        key: ValueKey(index),
-                        child: ListTile(
-                          title: Text(category['Name'] ?? ''),
-                          subtitle: Text('${AppLocalizations.of(context)!.fieldCount}: ${category['Elements']?.length ?? 0}'),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit, color: Colors.blueGrey),
-                                onPressed: () {
-                                  editOrCreateCategory(context, index);
-                                },
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete, color: Colors.deepOrangeAccent),
-                                onPressed: () async {
-                                  await deleteCategory(index);
-                                },
-                              ),
-                            ],
-                          ),
-                          onTap: () async {
-                            editOrCreateCategory(context, index);
+                  child: isLockedToSimpleMode
+                      ? ListView(
+                          children: categories
+                              .asMap()
+                              .entries
+                              .map((entry) => _buildCategoryCard(entry.key, entry.value))
+                              .toList(),
+                        )
+                      : ReorderableListView(
+                          onReorderItem: (oldIndex, newIndex) async {
+                            setState(() {
+                              final item = categories.removeAt(oldIndex);
+                              categories.insert(newIndex, item);
+                            });
+                            await _persistTemplate(showDialogPopup: true);
                           },
+                          children: categories
+                              .asMap()
+                              .entries
+                              .map((entry) => _buildCategoryCard(entry.key, entry.value))
+                              .toList(),
                         ),
-                      );
-                    }).toList(),
-                  ),
                 ),
-              Center(
-                child:Row(
+                SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.only(top: 4),
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       ElevatedButton.icon(
@@ -546,37 +685,23 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
                                     templateId: widget.templateId,
                                     initialLanguage: language,
                                     initialApprovalProcess: approvalProcess,
+                                    initialAllowSharing: allowSharing,
                                     initialGroupIds: groupIds,
+                                    readOnly: isLockedToSimpleMode,
                                     onChanged: (updatedSettings){
                                       setState(() {
                                         language = updatedSettings["Language"];
                                         approvalProcess = updatedSettings["ApprovalProcess"];
+                                        allowSharing = updatedSettings["AllowSharing"] == true;
                                         groupIds = List<String>.from(updatedSettings["GroupIds"] as List);
                                       });
                                     },
                                     ),
                                 onSave: () async {
-                                     await executeWriteOperations(
-                                        context: context,
-                                        firstFunction: () => backendSaver.updateTemplateOnBackend(
-                                            context: context,
-                                            templateId: templateId,
-                                            name: nameController.text,
-                                            description: descriptionController.text,
-                                            categories: categories,
-                                            groupIds: groupIds,
-                                            actions: actions, nameFieldOfProtocol: nameFieldOfProtocol, language: language, approvalProcess: approvalProcess),
-                                        secondFunction: () => localSaver.updateTemplateLocally(
-                                            templateId: templateId,
-                                            name: nameController.text,
-                                            groupIds: groupIds,
-                                            description: descriptionController.text,
-                                            categories: categories, nameFieldOfProtocol: nameFieldOfProtocol, language: language, approvalProcess: approvalProcess),
-                                        title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-                                         showDialogPopup: true,
-                                       errorMessage: AppLocalizations.of(context)!.settingsSaveError
-                                    );
-                                    Navigator.pop(context);
+                                  if (!_validateAtLeastOneGroupSelected()) return;
+
+                                  await _persistTemplate(showDialogPopup: true);
+                                  Navigator.pop(context);
                                 },
                                 enableSearch: false,
                                 onClose: () {
@@ -595,31 +720,31 @@ class _EditProtocolTemplatesPageState extends State<EditProtocolTemplatesPage> {
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
                         onPressed: () async {
-                          //save to backend and local db
-                          await executeWriteOperations(
-                              context: context,
-                              firstFunction: () => backendSaver.updateTemplateOnBackend(
-                                  context: context,
-                                  templateId: templateId,
-                                  name: nameController.text,
-                                  description: descriptionController.text,
-                                  categories: categories,
-                                  groupIds: groupIds,
-                                  actions: actions, nameFieldOfProtocol: nameFieldOfProtocol,
-                                  language: language, approvalProcess: approvalProcess),
-                              secondFunction: () => localSaver.updateTemplateLocally(
-                                  templateId: templateId,
-                                  name: nameController.text,
-                                  description: descriptionController.text,
-                                  groupIds: groupIds,
-                                  categories: categories, nameFieldOfProtocol: nameFieldOfProtocol,
-                                  language: language, approvalProcess: approvalProcess),
-                              title: AppLocalizations.of(context)!.titleSaveToBackendAndLocalDbFailed,
-                              showDialogPopup: true,
-                              errorMessage: AppLocalizations.of(context)!.settingsSaveError
-                          );
+                          if (!_validateAtLeastOneGroupSelected()) return;
+
+                          final updatedTemplateModel = {
+                            "Name": nameController.text.trimLeft(),
+                            "Description": descriptionController.text.trimLeft(),
+                            "Language": language,
+                            "ApprovalProcess": approvalProcess,
+                            "AllowSharing": allowSharing,
+                            "NameFieldOfProtocol": nameFieldOfProtocol,
+                            "GroupIds": groupIds,
+                            "Actions": actions,
+                            "Schema": categories,
+                            "IsPredefined": isPredefined,
+                            "EditInExpertMode": editInExpertMode,
+                            "Predefined": predefinedRef,
+                          };
+                          await _persistTemplate(showDialogPopup: true);
                           await deleter.clearBoxContents('protocol_templates');
-                          Navigator.pop(context, {});
+                          Navigator.pop(context, {
+                            'id': templateId,
+                            'templateModel': {
+                              ...updatedTemplateModel,
+                              'ConversionWarnings': conversionWarnings.map((w) => w.toJson()).toList(),
+                            },
+                          });
                         },
                         icon: const Icon(Icons.save),
                         label: Text(AppLocalizations.of(context)!.saveButton),

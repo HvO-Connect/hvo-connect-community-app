@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class BaseInfoDialog extends StatelessWidget {
   final String title;
   final String content;
   final String confirmText;
   final VoidCallback onConfirm;
+  final String? link;
+  final String? linkText;
+  final VoidCallback? onLinkPressed;
 
   const BaseInfoDialog({
     super.key,
@@ -12,6 +16,9 @@ class BaseInfoDialog extends StatelessWidget {
     required this.content,
     required this.confirmText,
     required this.onConfirm,
+    this.link,
+    this.linkText,
+    this.onLinkPressed,
   });
 
   @override
@@ -23,7 +30,7 @@ class BaseInfoDialog extends StatelessWidget {
     child: Container(
         padding: const EdgeInsets.all(16.0),
         decoration: BoxDecoration(
-          color: Theme.of(context).dialogBackgroundColor,
+          color: DialogThemeData().backgroundColor,
           borderRadius: BorderRadius.circular(8.0),
         ),
         child: Column(
@@ -39,15 +46,27 @@ class BaseInfoDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            Text(
-              content,
-              style: Theme.of(context).textTheme.bodyMedium,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Text(
+                  content,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
             ),
             const SizedBox(height: 24),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                if (link != null && onLinkPressed != null)
+                  TextButton.icon(
+                    onPressed: onLinkPressed,
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(linkText ?? 'Learn More'),
+                  ),
+                if (link == null || onLinkPressed == null)
+                  const SizedBox.shrink(),
                 ElevatedButton(
                   onPressed: onConfirm,
                   style: ElevatedButton.styleFrom(
@@ -69,13 +88,26 @@ class InfoIconButton extends StatelessWidget {
   final String dialogTitle;
   final String dialogContent;
   final String confirmText;
+  final String? link;
+  final String? linkText;
 
   const InfoIconButton({
     super.key,
     required this.dialogTitle,
     required this.dialogContent,
     this.confirmText = 'OK',
+    this.link,
+    this.linkText,
   });
+
+  Future<void> _openLink() async {
+    if (link != null) {
+      final uri = Uri.parse(link!);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +121,9 @@ class InfoIconButton extends StatelessWidget {
             content: dialogContent,
             confirmText: confirmText,
             onConfirm: () => Navigator.of(ctx).pop(),
+            link: link,
+            linkText: linkText,
+            onLinkPressed: link != null ? _openLink : null,
           ),
         );
       },

@@ -2,8 +2,7 @@ import 'package:app/components/field_handler/widgets/readable_field_widget.dart'
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
 import 'package:app/components/regex_selector.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 
 class TextFieldTemplate extends TemplateField {
@@ -104,6 +103,7 @@ class TextFieldFillable extends FillableFieldWidget {
     required super.ableToDeactivateMandatory,
     required this.regex,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 
@@ -209,10 +209,7 @@ class _TextFieldFillableWidgetState
   }
 
   TextInputType _getKeyboardType() {
-    if (widget.parent.regex == r'^[0-9]*$') {
-      return TextInputType.number;
-    }
-    return TextInputType.text;
+    return RegexSelector.keyboardTypeForRegex(widget.parent.regex);
   }
 }
 
@@ -225,6 +222,7 @@ class TextFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 

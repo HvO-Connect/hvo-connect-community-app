@@ -4,7 +4,7 @@ import 'package:app/components/user_search_and_selection.dart';
 import 'package:app/src/role-checker/role.dart';
 import 'package:app/src/role-checker/user_data.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/base_dialog.dart';
 import 'package:app/components/permissions_and_groups.dart';
 import 'package:app/components/notification_bar.dart';
@@ -272,6 +272,8 @@ class _ApplicationRoleMemberEditDialogState extends State<ApplicationRoleMemberE
                       selectedUser = user;
                     });
                   },
+                  roleId: widget.roleId,
+                  forceReload: true,
                 ),
               ]
               else ...[

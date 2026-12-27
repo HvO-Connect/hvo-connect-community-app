@@ -1,7 +1,8 @@
 import 'package:app/components/user_group_loader.dart';
+import 'package:app/src/secure_store.dart';
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/base_dialog.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 
@@ -46,6 +47,8 @@ class MultipleUserSelectFieldTemplate extends TemplateField {
 
 class MultipleUserSelectFillable extends FillableFieldWidget {
   List<String> value = [];
+  final TextEditingController customTextController = TextEditingController();
+  final List<String> customEntries = [];
 
   MultipleUserSelectFillable({
     required super.category,
@@ -54,6 +57,7 @@ class MultipleUserSelectFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 
@@ -81,24 +85,28 @@ class MultipleUserSelectFillable extends FillableFieldWidget {
           });
         }
 
-        void clearSelections() {
-          setState(() {
-            value.clear();
-            onValueChange!('');
-          });
-        }
-
         final fieldContent = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              value.isEmpty
-                  ? AppLocalizations.of(context)!.protocolFillableFieldPlaceholder
-                  : value.join(', '),
-              style: Theme.of(context).textTheme.bodyLarge,
-              softWrap: true,
-              overflow: TextOverflow.visible,
-            ),
+            if (value.isEmpty)
+              Text(
+                AppLocalizations.of(context)!.protocolFillableFieldPlaceholder,
+                style: Theme.of(context).textTheme.bodyLarge,
+              )
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: value.map((name) {
+                  return Chip(
+                    avatar: CircleAvatar(
+                      child: Text(name.isNotEmpty ? name[0].toUpperCase() : '?'),
+                    ),
+                    label: Text(name),
+                    onDeleted: () => toggleUserSelection(name),
+                  );
+                }).toList(),
+              ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 12,
@@ -106,81 +114,131 @@ class MultipleUserSelectFillable extends FillableFieldWidget {
               alignment: WrapAlignment.spaceBetween,
               children: [
                 ElevatedButton(
-                  onPressed: () async {
-                    await showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return FutureBuilder<List<Map<String, String>>>(
-                          future: UserGroupLoader().fetchUsers(),
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
-                              return BaseDialog(
-                                title: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogTitle,
-                                content: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: Text(
-                                      AppLocalizations.of(context)!.protocolFillableFieldNoUsersAvailableOrError,
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        fontStyle: FontStyle.italic,
-                                        color: Colors.blueGrey,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                ],
-                                onClose: () => Navigator.of(context).pop(),
-                                onSave: () => Navigator.of(context).pop(),
-                              );
-                            } else {
-                              final users = snapshot.data!;
-                              return StatefulBuilder(
-                                builder: (dialogContext, setDialogState) {
+                      onPressed: () async {
+                        final authProviderId = await SecureStore.read(key: "authProviderId");
+                        if (!context.mounted) return;
+
+                        await showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return FutureBuilder<List<Map<String, String>>>(
+                              future: UserGroupLoader().fetchUsers(),
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
                                   return BaseDialog(
                                     title: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogTitle,
-                                    content: users.map((user) {
-                                      final isSelected = value.contains(user['username']!);
-                                      return ListTile(
-                                        leading: Icon(
-                                          isSelected ? Icons.check_box : Icons.check_box_outline_blank,
-                                          color: isSelected ? Colors.blueGrey : null,
+                                    content: [
+                                      Padding(
+                                        padding: const EdgeInsets.all(16.0),
+                                        child: Text(
+                                          AppLocalizations.of(context)!.protocolFillableFieldNoUsersAvailableOrError,
+                                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                            fontStyle: FontStyle.italic,
+                                            color: Colors.blueGrey,
+                                          ),
+                                          textAlign: TextAlign.center,
                                         ),
-                                        title: Text(user['username']!),
-                                        onTap: () {
-                                          setDialogState(() {
-                                            toggleUserSelection(user['username']!);
-                                          });
-                                        },
-                                      );
-                                    }).toList(),
-                                    enableSearch: true,
-                                    searchCriteria: (widget, query) {
-                                      if (widget is ListTile && widget.title != null) {
-                                        final userTitle = (widget.title as Text).data ?? '';
-                                        return userTitle.toLowerCase().contains(query.toLowerCase());
-                                      }
-                                      return false;
-                                    },
+                                      ),
+                                    ],
                                     onClose: () => Navigator.of(context).pop(),
                                     onSave: () => Navigator.of(context).pop(),
                                   );
-                                },
-                              );
-                            }
+                                } else {
+                                  final fetched = snapshot.data!;
+                                  final merged = List<Map<String, String>>.from(fetched);
+                                  for (final c in customEntries) {
+                                    if (!merged.any((u) => (u['username'] ?? '') == c)) {
+                                      merged.add({'username': c});
+                                    }
+                                  }
+                                  merged.sort((a, b) => (a['username'] ?? '').toLowerCase().compareTo(
+                                    (b['username'] ?? '').toLowerCase(),
+                                  ));
+
+                                  return StatefulBuilder(
+                                    builder: (dialogContext, setDialogState) {
+                                      return BaseDialog(
+                                        title: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogTitle,
+                                        message: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogHiOrgInfoMessage,
+                                        authProviderId: authProviderId,
+                                        content: merged.map((user) {
+                                          final isSelected = value.contains(user['username']!);
+                                          return ListTile(
+                                            leading: Icon(
+                                              isSelected ? Icons.check_box : Icons.check_box_outline_blank,
+                                              color: isSelected ? Colors.blueGrey : null,
+                                            ),
+                                            title: Text(user['username']!),
+                                            onTap: () {
+                                              setDialogState(() {
+                                                toggleUserSelection(user['username']!);
+                                              });
+                                            },
+                                          );
+                                        }).toList(),
+                                        enableSearch: true,
+                                        searchCriteria: (widget, query) {
+                                          if (widget is ListTile && widget.title != null) {
+                                            final userTitle = (widget.title as Text).data ?? '';
+                                            return userTitle.toLowerCase().contains(query.toLowerCase());
+                                          }
+                                          return false;
+                                        },
+                                        onClose: () => Navigator.of(context).pop(),
+                                        onSave: () => Navigator.of(context).pop(),
+                                      );
+                                    },
+                                  );
+                                }
+                              },
+                            );
                           },
                         );
                       },
-                    );
-                  },
-                  child: Text(AppLocalizations.of(context)!.protocolFillableEmployeeSetButton),
-                ),
-                ElevatedButton(
-                  onPressed: clearSelections,
-                  child: Text(AppLocalizations.of(context)!.protocolFillableFieldClearSelection),
+                      child: Text(AppLocalizations.of(context)!.protocolFillableEmployeeSetButton),
+                    ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: customTextController,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.protocolFillableFieldSingleSelectCustomInput,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: (text) {
+                        final custom = text.trim();
+                        if (custom.isNotEmpty && !value.contains(custom)) {
+                          setState(() {
+                            value.add(custom);
+                            if (!customEntries.contains(custom)) customEntries.add(custom);
+                            onValueChange?.call(value.join("\u241EDELIM\u241E"));
+                            customTextController.clear();
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: () {
+                        final custom = customTextController.text.trim();
+                        if (custom.isNotEmpty && !value.contains(custom)) {
+                          setState(() {
+                            value.add(custom);
+                            if (!customEntries.contains(custom)) customEntries.add(custom);
+                            onValueChange?.call(value.join("\u241EDELIM\u241E"));
+                            customTextController.clear();
+                          });
+                        }
+                      },
+                      child: Text(AppLocalizations.of(context)!.protocolFillableFieldMultiSelectAddCustom),
+                    ),
+                  ],
                 ),
               ],
             ),

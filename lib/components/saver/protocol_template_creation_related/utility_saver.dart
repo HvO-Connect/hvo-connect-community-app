@@ -2,7 +2,7 @@ import 'package:app/components/base_confirmation_dialog.dart';
 import 'package:app/components/notification_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:app/pages/profile_page.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/notifier/online_status_notifier.dart';
 
 Future<void> executeWriteOperations({
@@ -15,15 +15,22 @@ Future<void> executeWriteOperations({
   required bool showDialogPopup
 }) async {
   try {
-    await firstFunction!();
-    await secondFunction!();
-    if (successMessage != null) {
+    if (firstFunction != null) {
+      await firstFunction();
+    }
+    if (secondFunction != null) {
+      await secondFunction();
+    }
+
+    if (successMessage != null && context.mounted) {
       SuccessNotification(
         successMessage,
         Icons.check_circle,
       ).show(context);
     }
   } catch (e) {
+    if (!context.mounted) return;
+
     final isOnline = OnlineStatusNotifier().isOnline;
 
     if (showDialogPopup && !isOnline){
@@ -51,7 +58,7 @@ Future<void> executeWriteOperations({
       if (errorMessage != null) {
         ErrorNotification(
           errorMessage,
-          Icons.check_circle,
+          Icons.error_outline,
         ).show(context);
       }
     }

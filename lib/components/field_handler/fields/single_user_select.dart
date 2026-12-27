@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/src/secure_store.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 import 'package:app/components/base_dialog.dart';
 import 'package:app/components/user_group_loader.dart';
@@ -44,6 +45,8 @@ class SingleUserSelectFieldTemplate extends TemplateField {
 
 class SingleUserSelectFillable extends FillableFieldWidget {
   String value;
+  final TextEditingController customTextController = TextEditingController();
+  final List<String> customEntries = [];
 
   SingleUserSelectFillable({
     required super.category,
@@ -52,6 +55,7 @@ class SingleUserSelectFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     this.value = "",
   });
 
@@ -82,104 +86,159 @@ class SingleUserSelectFillable extends FillableFieldWidget {
           });
         }
 
+        Future<void> openUserDialog() async {
+          final authProviderId = await SecureStore.read(key: "authProviderId");
+          if (!context.mounted) return;
+
+          await showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return FutureBuilder<List<Map<String, String>>>(
+                future: UserGroupLoader().fetchUsers(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  } else if (snapshot.hasError ||
+                      !snapshot.hasData ||
+                      snapshot.data!.isEmpty) {
+                    return BaseDialog(
+                      title: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogTitle,
+                      content: [
+                        Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            AppLocalizations.of(context)!.protocolFillableFieldNoUsersAvailableOrError,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontStyle: FontStyle.italic,
+                              color: Colors.blueGrey,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                      onClose: () => Navigator.of(context).pop(),
+                    );
+                  } else {
+                    final fetched = snapshot.data!;
+                    final merged = List<Map<String, String>>.from(fetched);
+                    for (final c in customEntries) {
+                      if (!merged.any((u) => (u['username'] ?? '') == c)) {
+                        merged.add({'username': c});
+                      }
+                    }
+                    merged.sort((a, b) => (a['username'] ?? '').toLowerCase().compareTo(
+                      (b['username'] ?? '').toLowerCase(),
+                    ));
+
+                    return BaseDialog(
+                      title: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogTitle,
+                      message: AppLocalizations.of(context)!.protocolFillableFieldSingleUserDialogHiOrgInfoMessage,
+                      authProviderId: authProviderId,
+                      content: merged.map((user) {
+                        return ListTile(
+                          leading: const Icon(Icons.person),
+                          title: Text(user['username']!),
+                          onTap: () {
+                            selectUser(user['username']!);
+                            Navigator.of(context).pop();
+                          },
+                        );
+                      }).toList(),
+                      enableSearch: true,
+                      searchCriteria: (widget, query) {
+                        if (widget is ListTile && widget.title != null) {
+                          final userTitle = (widget.title as Text).data ?? '';
+                          return userTitle.toLowerCase().contains(query.toLowerCase());
+                        }
+                        return false;
+                      },
+                      onClose: () => Navigator.of(context).pop(),
+                    );
+                  }
+                },
+              );
+            },
+          );
+        }
+
         final fieldContent = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              value.isEmpty
-                  ? AppLocalizations.of(context)!
-                      .protocolFillableFieldPlaceholder
-                  : value,
-              style: Theme.of(context).textTheme.bodyLarge,
-              softWrap: true,
-              overflow: TextOverflow.visible,
-            ),
+            if (value.isEmpty)
+              Text(
+                AppLocalizations.of(context)!.protocolFillableFieldPlaceholder,
+                style: Theme.of(context).textTheme.bodyLarge,
+              )
+            else
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Chip(
+                    avatar: CircleAvatar(
+                      child: Text(value[0].toUpperCase()),
+                    ),
+                    label: Text(value),
+                    onDeleted: clearSelections,
+                  ),
+                  TextButton(
+                    onPressed: openUserDialog,
+                    child: Text(AppLocalizations.of(context)!.changeSelectedUserFromSystem),
+                  ),
+                ],
+              ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 12,
               runSpacing: 8,
               alignment: WrapAlignment.spaceBetween,
               children: [
-                ElevatedButton(
-                  onPressed: () async {
-                    await showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return FutureBuilder<List<Map<String, String>>>(
-                          future: UserGroupLoader().fetchUsers(),
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState ==
-                                ConnectionState.waiting) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            } else if (snapshot.hasError ||
-                                !snapshot.hasData ||
-                                snapshot.data!.isEmpty) {
-                              return BaseDialog(
-                                title: AppLocalizations.of(context)!
-                                    .protocolFillableFieldSingleUserDialogTitle,
-                                content: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: Text(
-                                      AppLocalizations.of(context)!
-                                          .protocolFillableFieldNoUsersAvailableOrError,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontStyle: FontStyle.italic,
-                                            color: Colors.blueGrey,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                ],
-                                onClose: () => Navigator.of(context).pop(),
-                              );
-                            } else {
-                              final users = snapshot.data!;
-                              return BaseDialog(
-                                title: AppLocalizations.of(context)!
-                                    .protocolFillableFieldSingleUserDialogTitle,
-                                content: users.map((user) {
-                                  return ListTile(
-                                    leading: const Icon(Icons.person),
-                                    title: Text(user['username']!),
-                                    onTap: () {
-                                      selectUser(user['username']!);
-                                      Navigator.of(context).pop();
-                                    },
-                                  );
-                                }).toList(),
-                                enableSearch: true,
-                                searchCriteria: (widget, query) {
-                                  if (widget is ListTile &&
-                                      widget.title != null) {
-                                    final userTitle =
-                                        (widget.title as Text).data ?? '';
-                                    return userTitle
-                                        .toLowerCase()
-                                        .contains(query.toLowerCase());
-                                  }
-                                  return false;
-                                },
-                                onClose: () => Navigator.of(context).pop(),
-                              );
-                            }
-                          },
-                        );
+                if (value.isEmpty)
+                  ElevatedButton(
+                    onPressed: openUserDialog,
+                    child: Text(AppLocalizations.of(context)!.protocolFillableEmployeeSetButton),
+                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: customTextController,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.protocolFillableFieldSingleSelectCustomInput,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: (text) {
+                        final custom = text.trim();
+                        if (custom.isNotEmpty) {
+                          setState(() {
+                            value = custom;
+                            if (!customEntries.contains(custom)) customEntries.add(custom);
+                            onValueChange?.call(value);
+                            customTextController.clear();
+                          });
+                        }
                       },
-                    );
-                  },
-                  child: Text(AppLocalizations.of(context)!
-                      .protocolFillableEmployeeSetButton),
-                ),
-                ElevatedButton(
-                  onPressed: clearSelections,
-                  child: Text(AppLocalizations.of(context)!
-                      .protocolFillableFieldClearSelection),
+                    ),
+                    const SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: () {
+                        final custom = customTextController.text.trim();
+                        if (custom.isNotEmpty) {
+                          setState(() {
+                            value = custom;
+                            if (!customEntries.contains(custom)) customEntries.add(custom);
+                            onValueChange?.call(value);
+                            customTextController.clear();
+                          });
+                        }
+                      },
+                      child: Text(AppLocalizations.of(context)!.protocolFillableFieldMultiSelectAddCustom),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -23,20 +23,20 @@ void main() {
       var jws = builder.build();
       final jwtToken = jws.toCompactSerialization();
 
-      final isValid = await ValidateJwt.validateJwt(jwtToken, 'url');
+      final isValid = await ValidateJwt.validateJwt(jwtToken);
       expect(isValid, true);
     });
 
     test('jwt not valid', () async {
       final invalidToken = "invalid_token";
 
-      final isValid = await ValidateJwt.validateJwt(invalidToken, 'url');
+      final isValid = await ValidateJwt.validateJwt(invalidToken);
       expect(isValid, false);
     });
   });
 
   group('validateJwtByTime Tests', () {
-    String _createToken({
+    String createToken({
       int? exp,
       int? nbf,
     }) {
@@ -65,7 +65,7 @@ void main() {
     }
 
     test('No exp and nbf => should be true', () async {
-      final token = _createToken();
+      final token = createToken();
       final isValid = await ValidateJwt.validateJwtByTime(token);
       expect(isValid, true);
     });
@@ -75,7 +75,7 @@ void main() {
           .add(const Duration(minutes: 5))
           .millisecondsSinceEpoch ~/
           1000;
-      final token = _createToken(exp: exp);
+      final token = createToken(exp: exp);
       final isValid = await ValidateJwt.validateJwtByTime(token);
       expect(isValid, true);
     });
@@ -89,7 +89,7 @@ void main() {
           .subtract(const Duration(minutes: 1))
           .millisecondsSinceEpoch ~/
           1000;
-      final token = _createToken(exp: exp, nbf: nbf);
+      final token = createToken(exp: exp, nbf: nbf);
       final isValid = await ValidateJwt.validateJwtByTime(token);
       expect(isValid, true);
     });
@@ -99,7 +99,7 @@ void main() {
           .subtract(const Duration(minutes: 1))
           .millisecondsSinceEpoch ~/
           1000;
-      final token = _createToken(exp: exp);
+      final token = createToken(exp: exp);
       final isValid = await ValidateJwt.validateJwtByTime(token);
       expect(isValid, false);
     });
@@ -109,7 +109,7 @@ void main() {
           .add(const Duration(minutes: 1))
           .millisecondsSinceEpoch ~/
           1000;
-      final token = _createToken(nbf: nbf);
+      final token = createToken(nbf: nbf);
       final isValid = await ValidateJwt.validateJwtByTime(token);
       expect(isValid, false);
     });

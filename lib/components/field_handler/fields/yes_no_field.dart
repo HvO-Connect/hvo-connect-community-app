@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:app/components/field_handler/widgets/protocol_template_field_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:app/l10n/gen/app_localizations.dart';
 import 'package:app/components/field_handler/widgets/fillable_field_widget.dart';
 import 'package:app/components/field_handler/widgets/readable_field_widget.dart';
 
@@ -80,6 +80,7 @@ class YesNoFieldFillable extends FillableFieldWidget {
     required super.mandatory,
     required super.ableToDeactivateMandatory,
     super.deactivateMandatory,
+    super.mandatoryDeactivatedByRuleset,
     this.value = "",
   });
 
@@ -103,10 +104,11 @@ class YesNoFieldFillable extends FillableFieldWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                // Yes Option
                 Radio<String>(
                   value: 'true',
+                  // ignore: deprecated_member_use
                   groupValue: value,
+                  // ignore: deprecated_member_use
                   onChanged: (String? newValue) {
                     if (newValue != null) {
                       setState(() {
@@ -119,10 +121,11 @@ class YesNoFieldFillable extends FillableFieldWidget {
                 Text(AppLocalizations.of(context)!.yesOption),
                 const SizedBox(width: 16),
 
-                // No Option
                 Radio<String>(
                   value: 'false',
+                  // ignore: deprecated_member_use
                   groupValue: value,
+                  // ignore: deprecated_member_use
                   onChanged: (String? newValue) {
                     if (newValue != null) {
                       setState(() {
@@ -154,6 +157,7 @@ class YesNoFieldReadable extends ReadableFieldWidget {
     required super.name,
     required super.mandatory,
     required super.deactivateMandatory,
+    required super.mandatoryDeactivatedByRuleset,
     required this.value,
   });
 

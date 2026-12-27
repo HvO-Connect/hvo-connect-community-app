@@ -1,11 +1,11 @@
 {
-    "name": "HvO-Connect-Community",
-    "short_name": "HvO-Connect-Community",
+    "name": "HvO-Connect",
+    "short_name": "HvO-Connect",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#616970",
     "theme_color": "#616970",
-    "description": "Ein Flutter Frontend für HvO-Connect-Community",
+    "description": "Ein Flutter Frontend für HvO-Connect",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

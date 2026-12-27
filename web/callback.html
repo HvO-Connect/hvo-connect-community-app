@@ -2,21 +2,38 @@
 <html>
 <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
     <title>OIDC Callback</title>
     <script>
         (function () {
           const AUTH_DESTINATION_KEY = "openidconnect_auth_destination_url";
           const AUTH_RESPONSE_KEY    = "openidconnect_auth_response_info";
+          const ORIGIN = window.location.origin;
+
+          function safeDestString() {
+            const raw = sessionStorage.getItem(AUTH_DESTINATION_KEY) || "/";
+            sessionStorage.removeItem(AUTH_DESTINATION_KEY);
+            try {
+              const u = new URL(raw, ORIGIN);
+              if (u.origin !== ORIGIN) return new URL("/", ORIGIN).toString();
+              return u.toString();
+            } catch (_) {
+              return new URL("/", ORIGIN).toString();
+            }
+          }
+
+          const href = window.location.href;
 
           if (window.opener && window.opener !== window) {
-            try { window.opener.postMessage(window.location.href, "*"); } catch (_) {}
+            try { window.opener.postMessage(href, ORIGIN); } catch (_) {}
             window.close();
             return;
           }
 
-          const dest = sessionStorage.getItem(AUTH_DESTINATION_KEY) || "/";
-          sessionStorage.removeItem(AUTH_DESTINATION_KEY);
-          sessionStorage.setItem(AUTH_RESPONSE_KEY, window.location.href);
+          const dest = safeDestString();
+          sessionStorage.setItem(AUTH_RESPONSE_KEY, href);
           window.location.replace(dest);
         })();
     </script>
