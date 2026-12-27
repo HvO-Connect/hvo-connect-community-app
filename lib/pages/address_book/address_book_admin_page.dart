@@ -130,11 +130,11 @@ class _AddressBookAdminPageState extends State<AddressBookAdminPage> {
 
     try {
       await CsvDownloader().downloadAddressBook(context: context);
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: $error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {

@@ -2793,7 +2793,7 @@
   "csvIsBeingGenerated": "CSV wird erstellt …",
    "downloadCsvButton": "CSV herunterladen",
    "safeCsvButton": "CSV speichern",
-   "csvGenerationFailed": "CSV konnte nicht erstellt werden",
+   "csvGenerationFailed": "CSV konnte nicht erstellt werden. Bitte versuche es erneut.",
    "basisStatisticsTitle": "Basis-Statistiken",
   "statisticsCsvSimplifiedHint": "Die hier angezeigten Werte sind aufgrund der Komplexität vereinfacht dargestellt. Für eine detailliertere und erweiterte Auswertung nutze den CSV-Export. Dieser ist vorerst nur auf Deutsch verfügbar.",
   "statisticsCsvExtendedComingSoon": "Erweiterte CSV-Statistik für diesen Bereich ist in Entwicklung.",

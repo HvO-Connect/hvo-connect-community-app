@@ -242,11 +242,11 @@ class _StatisticPageState extends State<StatisticPage> with SingleTickerProvider
         endDate: endDate!,
         onlyOwnGroups: onlyOwnGroups,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: $error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {
@@ -279,14 +279,13 @@ class _StatisticPageState extends State<StatisticPage> with SingleTickerProvider
         endDate: endDate!,
         onlyOwnGroups: onlyOwnGroups,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) {
         return;
       }
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: '
-            '$error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {
@@ -317,11 +316,11 @@ class _StatisticPageState extends State<StatisticPage> with SingleTickerProvider
         endDate: vehicleTripEndDate!,
         onlyOwnGroups: vehicleTripOnlyOwnGroups,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: $error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {
@@ -354,11 +353,11 @@ class _StatisticPageState extends State<StatisticPage> with SingleTickerProvider
         endDate: endDate!,
         onlyOwnGroups: onlyOwnGroups,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: $error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {
@@ -391,11 +390,11 @@ class _StatisticPageState extends State<StatisticPage> with SingleTickerProvider
         endDate: endDate!,
         onlyOwnGroups: onlyOwnGroups,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: $error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {
@@ -428,11 +427,11 @@ class _StatisticPageState extends State<StatisticPage> with SingleTickerProvider
         onlyOwnGroups: onlyOwnGroups,
         selection: durationSelection,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ErrorNotification(
-        '${AppLocalizations.of(context)!.csvGenerationFailed}: $error',
+        AppLocalizations.of(context)!.csvGenerationFailed,
         Icons.error_outline,
       ).show(context);
     } finally {

@@ -2559,7 +2559,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get safeCsvButton => 'CSV speichern';
 
   @override
-  String get csvGenerationFailed => 'CSV konnte nicht erstellt werden';
+  String get csvGenerationFailed =>
+      'CSV konnte nicht erstellt werden. Bitte versuche es erneut.';
 
   @override
   String get basisStatisticsTitle => 'Basis-Statistiken';
